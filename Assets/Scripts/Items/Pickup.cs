@@ -1,0 +1,61 @@
+using UnityEngine;
+namespace DungeonEscape
+{
+    public enum PickupType { Coin, Health, Ammo }
+    public class Pickup : MonoBehaviour
+    {
+        public PickupType Type; public int Amount = 1;
+        Vector3 origin; float born; bool collected;
+        public static void Create(PickupType type, Vector2 position, int amount = 1)
+        {
+            var go = Instantiate(Resources.Load<GameObject>("Prefabs/" + type), position, Quaternion.identity, GameManager.Instance.Rooms.Root);
+            go.GetComponent<Pickup>().Amount = amount;
+        }
+        void Start()
+        {
+            origin = transform.position; born = Time.time;
+            var renderer = GetComponent<SpriteRenderer>();
+            renderer.sprite = RuntimeSprite.Load(Type == PickupType.Coin ? "coin" : Type == PickupType.Health ? "health" : "ammo");
+        }
+        void Update()
+        {
+            var g = GameManager.Instance;
+            if (g && g.IsPlaying && g.Player && (Type != PickupType.Health || g.Player.Current < g.Player.Maximum))
+            {
+                Vector3 target = g.Player.transform.position;
+                float dist = Vector2.Distance(origin, target);
+                if (dist < 2.6f)
+                {
+                    origin = Vector3.MoveTowards(origin, target, (8.5f - dist * 2f) * Time.deltaTime);
+                }
+            }
+            transform.position = origin + Vector3.up * Mathf.Sin((Time.time - born) * 4) * .08f;
+        }
+        void OnTriggerEnter2D(Collider2D other) { Collect(other.GetComponent<PlayerHealth>()); }
+        void OnTriggerStay2D(Collider2D other) { Collect(other.GetComponent<PlayerHealth>()); }
+        public void Collect(PlayerHealth player)
+        {
+            if (!player || collected || !GameManager.Instance.IsPlaying) return;
+            if (Type == PickupType.Health && player.Current == player.Maximum) return;
+            collected = true;
+            if (Type == PickupType.Coin)
+            {
+                GameManager.Instance.Score.AddCoins(Amount);
+                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+" + Amount + "G", new Color(1f, .84f, .32f), 14);
+            }
+            else if (Type == PickupType.Health)
+            {
+                player.Heal(25);
+                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+25 HP", new Color(.35f, 1f, .55f), 15);
+            }
+            else
+            {
+                player.GetComponent<WeaponManager>().AddAmmo(30);
+                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+30 AMMO", new Color(.4f, .92f, 1f), 14);
+            }
+            AudioManager.Instance.Play(Type == PickupType.Coin ? "coin" : "pickup");
+            EffectPool.Burst(transform.position, Type == PickupType.Health ? Color.green : Color.yellow, 8);
+            Destroy(gameObject);
+        }
+    }
+}

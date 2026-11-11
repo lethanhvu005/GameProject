@@ -1,0 +1,39 @@
+using UnityEngine;
+namespace DungeonEscape
+{
+    public sealed class ShopManager : MonoBehaviour
+    {
+        public static readonly string[] Labels = { "Health +25", "Ammo +90", "SMG", "Shotgun", "Damage +10%", "Speed +10%", "Max HP +20", "Fire rate +10%" };
+        public static readonly int[] Prices = { 8, 8, 20, 25, 30, 25, 40, 35 };
+        public bool IsOpen { get; private set; }
+        public bool NearMerchant => GameManager.Instance.Rooms.IsShop && GameManager.Instance.Player && Vector2.Distance(GameManager.Instance.Player.transform.position, new Vector2(0, 2)) < 3.5f;
+        void Update()
+        {
+            var g = GameManager.Instance;
+            if (!g.IsPlaying) { IsOpen = false; return; }
+            if (!NearMerchant) IsOpen = false;
+            else { UIManager.Instance.SetPrompt("[E] TRADE WITH THE WANDERER"); if (Input.GetKeyDown(KeyCode.E)) IsOpen = !IsOpen; }
+        }
+        public void Close() { IsOpen = false; }
+        public bool Buy(int index)
+        {
+            if (!GameManager.Instance.IsPlaying || !NearMerchant || index < 0 || index >= Prices.Length) return false;
+            var p = GameManager.Instance.Player; var w = p.GetComponent<WeaponManager>();
+            if (index == 0 && p.Current == p.Maximum) { UIManager.Instance.Notify("HEALTH ALREADY FULL"); return false; }
+            if ((index == 2 && w.Has(1)) || (index == 3 && w.Has(2))) { UIManager.Instance.Notify("WEAPON ALREADY OWNED"); return false; }
+            if (!GameManager.Instance.Score.Spend(Prices[index])) { UIManager.Instance.Notify("NOT ENOUGH COINS"); return false; }
+            switch (index)
+            {
+                case 0: p.Heal(25); break;
+                case 1: w.AddAmmo(90); break;
+                case 2: w.Unlock(1); break;
+                case 3: w.Unlock(2); break;
+                case 4: w.DamageMultiplier *= 1.1f; break;
+                case 5: p.GetComponent<PlayerMovement>().Speed *= 1.1f; break;
+                case 6: p.UpgradeHealth(20); break;
+                case 7: w.FireRateMultiplier *= 1.1f; break;
+            }
+            AudioManager.Instance.Play("coin"); UIManager.Instance.Notify("PURCHASED: " + Labels[index]); return true;
+        }
+    }
+}

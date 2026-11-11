@@ -1,0 +1,251 @@
+using System.Collections.Generic;
+using UnityEngine;
+namespace DungeonEscape
+{
+    public sealed class RoomManager : MonoBehaviour
+    {
+        public static readonly string[] Titles = { "THE FORGOTTEN GATE", "WINGS IN THE DARK", "IRON & BONE", "THE WANDERER'S SHOP", "THE LAST WATCH", "DUNGEON GUARDIAN" };
+        public static readonly string[] Subtitles =
+        {
+            "Break the ancient seal and purge the vanguard",
+            "Watch the shadows — elite hunters prowl the dark",
+            "Armored warlords guard the inner sanctum",
+            "Rest by the arcane fire and trade your spoils",
+            "Survive the gauntlet before the throne room",
+            "Slay the immortal warden to reclaim your freedom"
+        };
+        public int Index { get; private set; }
+        public Transform Root { get; private set; }
+        public GridNavigation Navigation { get; private set; } = new GridNavigation();
+        public EnemySpawner Spawner { get; private set; }
+        public bool Cleared { get; private set; }
+        public bool IsShop => Index == 3;
+        public int EnemiesRemaining => enemies.Count;
+        public EnemyHealth Boss { get; private set; }
+        public bool ShrineAvailable => shrineVisual != null && !shrineUsed;
+        public Vector2 ShrinePosition => new Vector2(0, 5.5f);
+        readonly HashSet<EnemyHealth> enemies = new HashSet<EnemyHealth>();
+        GameObject door; SpriteRenderer doorVisual, gateGlow, shrineVisual, shrineGlow;
+        bool transitioning, shrineUsed, roomDamaged;
+        void Awake() { Spawner = GetComponent<EnemySpawner>(); }
+        public void CreateBackdrop() { BuildRoom(0); }
+        public void NotifyPlayerDamaged() { roomDamaged = true; }
+        public void EnterRoom(int index)
+        {
+            transitioning = true; Bullet.ClearAll();
+            if (Root) { Root.gameObject.SetActive(false); Destroy(Root.gameObject); }
+            enemies.Clear(); Boss = null; Index = index; Cleared = false;
+            shrineVisual = null; shrineGlow = null; shrineUsed = false; roomDamaged = false;
+            BuildRoom(index);
+            var player = GameManager.Instance.Player;
+            player.transform.position = new Vector3(-11, 0, 0);
+            player.GetComponent<Rigidbody2D>().position = new Vector2(-11, 0);
+            player.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
+            Navigation.Rebuild(); Spawner.SpawnRoom(index);
+            if (IsShop) { Cleared = true; OpenDoor(); }
+            SaveManager.SaveRun(GameManager.Instance.Score.Points, index + 1);
+            AudioManager.Instance.SetBoss(index == 5);
+            UIManager.Instance.Notify(Titles[index] + "\n" + Subtitles[index]); transitioning = false;
+            Camera.main.GetComponent<CameraFollow>().Snap();
+        }
+        public void Register(EnemyHealth enemy) { enemies.Add(enemy); if (enemy.Kind == EnemyKind.Guardian) Boss = enemy; }
+        public void EnemyDied(EnemyHealth enemy)
+        {
+            enemies.Remove(enemy);
+            if (enemy.Kind == EnemyKind.Guardian)
+            {
+                Cleared = true; GameManager.Instance.Score.ClearRoom(); GameManager.Instance.Finish(true); return;
+            }
+            if (enemies.Count == 0 && !Cleared)
+            {
+                Cleared = true; GameManager.Instance.Score.ClearRoom(); OpenDoor();
+                Pickup.Create(PickupType.Ammo, new Vector2(10, -1));
+                if (!roomDamaged)
+                {
+                    GameManager.Instance.Score.AddPoints(250);
+                    Pickup.Create(PickupType.Coin, new Vector2(10, 1), 5);
+                    UIManager.Instance.Notify("FLAWLESS CHAMBER CLEAR  +750\n+5 Bonus Gold  •  Eastern gate unlocked");
+                }
+                else
+                {
+                    UIManager.Instance.Notify("ROOM CLEARED  +500\nProceed through the eastern gate →");
+                }
+            }
+        }
+        void Update()
+        {
+            if (transitioning || !GameManager.Instance.IsPlaying || !GameManager.Instance.Player) return;
+            Vector2 p = GameManager.Instance.Player.transform.position;
+            if (Cleared && p.x > 13 && Mathf.Abs(p.y) < 1.25f && Index < 5) EnterRoom(Index + 1);
+
+            if (ShrineAvailable && Vector2.Distance(p, ShrinePosition) < 2.1f)
+            {
+                UIManager.Instance.SetPrompt("[E] COMMUNE WITH ANCIENT SHRINE (FREE BLESSING)");
+                if (Input.GetKeyDown(KeyCode.E)) ActivateShrine();
+            }
+        }
+        void ActivateShrine()
+        {
+            if (!ShrineAvailable) return;
+            shrineUsed = true;
+            var p = GameManager.Instance.Player;
+            var w = p.GetComponent<WeaponManager>();
+            int roll = (Index + GameManager.Instance.Score.Kills) % 3;
+            string blessing;
+            if (roll == 0) { w.DamageMultiplier *= 1.12f; blessing = "SHRINE OF WRATH: Weapon Damage +12%"; }
+            else if (roll == 1) { p.UpgradeHealth(15); p.Heal(20); blessing = "SHRINE OF VITALITY: Max HP +15 & Restored"; }
+            else { w.FireRateMultiplier *= 1.12f; w.AddAmmo(45); blessing = "SHRINE OF ZEAL: Fire Rate +12% & +45 Ammo"; }
+            if (shrineGlow) shrineGlow.color = new Color(.3f, .9f, .8f, .12f);
+            EffectPool.Burst(ShrinePosition, new Color(.3f, 1f, .9f), 22);
+            AudioManager.Instance.Play("chest");
+            UIManager.Instance.Notify(blessing);
+        }
+        void OpenDoor()
+        {
+            door.GetComponent<Collider2D>().enabled = false;
+            doorVisual.color = new Color(.25f, 1f, .78f, .35f);
+            if (gateGlow) gateGlow.color = new Color(.2f, 1f, .8f, .45f);
+            EffectPool.Burst(door.transform.position, new Color(.3f, 1f, .85f), 18);
+            AudioManager.Instance.Play("door"); Navigation.Rebuild();
+        }
+        public Vector2 SafeSpawnNear(Vector2 center, int ordinal)
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                float angle = ordinal * 1.25f + i * .65f;
+                Vector2 p = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (2 + i * .15f);
+                p.x = Mathf.Clamp(p.x, -12, 12); p.y = Mathf.Clamp(p.y, -6, 6);
+                if (!Physics2D.OverlapCircle(p, .6f, LayerMask.GetMask("Wall", "Destructible", "Enemy"))) return p;
+            }
+            return new Vector2(8, 5);
+        }
+        public GameObject SpriteObject(string name, string sprite, Vector2 position, Vector2 scale, int order = 0, string layer = null)
+        {
+            var go = new GameObject(name); go.transform.SetParent(Root);
+            go.transform.position = position; go.transform.localScale = new Vector3(scale.x, scale.y, 1);
+            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = RuntimeSprite.Load(sprite); sr.sortingOrder = order;
+            if (layer != null)
+            {
+                go.layer = LayerMask.NameToLayer(layer);
+                var collider = go.AddComponent<BoxCollider2D>();
+                collider.size = Vector2.one; collider.offset = Vector2.zero;
+            }
+            return go;
+        }
+        void BuildRoom(int index)
+        {
+            Root = new GameObject("Room " + (index + 1)).transform;
+            Color[] primaryPalette =
+            {
+                new Color(.94f, .96f, 1f),
+                new Color(.88f, .84f, .98f),
+                new Color(.96f, .88f, .84f),
+                new Color(.84f, .96f, .95f),
+                new Color(.86f, .90f, .98f),
+                new Color(.96f, .82f, .92f)
+            };
+            Color[] altPalette =
+            {
+                new Color(.82f, .86f, .94f),
+                new Color(.76f, .72f, .90f),
+                new Color(.85f, .76f, .73f),
+                new Color(.74f, .88f, .88f),
+                new Color(.75f, .80f, .90f),
+                new Color(.84f, .68f, .80f)
+            };
+            Color cA = primaryPalette[Mathf.Clamp(index, 0, 5)];
+            Color cB = altPalette[Mathf.Clamp(index, 0, 5)];
+            Color runnerTint = index == 5 ? new Color(.55f, .18f, .38f, .38f) : index == 3 ? new Color(.18f, .52f, .58f, .35f) : new Color(.35f, .42f, .58f, .24f);
+
+            for (int x = -14; x <= 14; x++) for (int y = -8; y <= 8; y++)
+            {
+                var tile = SpriteObject("Stone floor", "floor", new Vector2(x, y), Vector2.one, -30);
+                bool border = Mathf.Abs(x) == 14 || Mathf.Abs(y) == 8;
+                bool hallway = Mathf.Abs(y) <= 1;
+                Color baseCol = ((x + y) & 1) == 0 ? cA : cB;
+                if (border) baseCol *= .84f;
+                else if (hallway) baseCol = Color.Lerp(baseCol, Color.white, .08f);
+                baseCol.a = 1f;
+                tile.GetComponent<SpriteRenderer>().color = baseCol;
+            }
+
+            // Decorative central carpet runner from West entrance to East gate
+            var runner = SpriteObject("Hallway runner", "floor", Vector2.zero, new Vector2(26, 2.4f), -25);
+            runner.GetComponent<SpriteRenderer>().color = runnerTint;
+
+            for (int x = -15; x <= 15; x++)
+            {
+                SpriteObject("North wall", "wall", new Vector2(x, 9), Vector2.one, 4, "Wall");
+                SpriteObject("South wall", "wall", new Vector2(x, -9), Vector2.one, 4, "Wall");
+            }
+            for (int y = -8; y <= 8; y++)
+            {
+                SpriteObject("West wall", "wall", new Vector2(-15, y), Vector2.one, 4, "Wall");
+                if (Mathf.Abs(y) > 1) SpriteObject("East wall", "wall", new Vector2(15, y), Vector2.one, 4, "Wall");
+            }
+            door = SpriteObject("Exit gate", "door", new Vector2(14.5f, 0), new Vector2(1, 3), 5, "Wall");
+            doorVisual = door.GetComponent<SpriteRenderer>();
+            gateGlow = SpriteObject("Exit gate glow", "glow", new Vector2(14.1f, 0), new Vector2(3.5f, 4.5f), -4).GetComponent<SpriteRenderer>();
+            gateGlow.color = new Color(1f, .3f, .35f, .25f);
+
+            var entrance = SpriteObject("Entrance", "door", new Vector2(-14.4f, 0), new Vector2(1, 3), 5);
+            entrance.GetComponent<SpriteRenderer>().color = new Color(.65f, .7f, .8f, .7f);
+
+            for (int i = 0; i < 6; i++)
+            {
+                float tx = -11 + i * 4.5f;
+                var northTorch = SpriteObject("Torch", "torch", new Vector2(tx, 7.8f), Vector2.one, 8);
+                northTorch.AddComponent<TorchFlame>();
+                if (i % 2 == 1)
+                {
+                    var southTorch = SpriteObject("South Torch", "torch", new Vector2(tx, -7.8f), Vector2.one, 8);
+                    southTorch.AddComponent<TorchFlame>();
+                }
+            }
+            for (int i = 0; i < 10; i++)
+            {
+                string art = new[] { "bones", "chain", "blood", "sword" }[i % 4];
+                SpriteObject(art, art, new Vector2(-12.5f + i * 2.8f, i % 2 == 0 ? -7.2f : 6.7f), Vector2.one, -10);
+            }
+            if (index != 3 && index != 5)
+            {
+                foreach (Vector2 p in new[] { new Vector2(-4, 3), new Vector2(-4, -3), new Vector2(5, 1.8f), new Vector2(5, -1.8f) })
+                    SpriteObject("Pillar", "pillar", p, new Vector2(1.3f, 1.6f), 6, "Wall");
+            }
+            if (index == 1 || index == 2 || index == 4)
+            {
+                shrineGlow = SpriteObject("Shrine sigil", "rune", ShrinePosition, new Vector2(3.2f, 3.2f), -14).GetComponent<SpriteRenderer>();
+                shrineGlow.color = new Color(.25f, .95f, .9f, .45f);
+                shrineVisual = SpriteObject("Ancient Shrine", "statue", ShrinePosition, new Vector2(1.35f, 1.35f), 6).GetComponent<SpriteRenderer>();
+                shrineVisual.color = new Color(.75f, 1f, .98f);
+            }
+            if (index == 5)
+            {
+                var rune = SpriteObject("Guardian sigil", "rune", new Vector2(6, 0), new Vector2(7.5f, 7.5f), -15);
+                rune.GetComponent<SpriteRenderer>().color = new Color(.75f, .25f, .88f, .55f);
+                var innerRune = SpriteObject("Inner sigil", "glow", new Vector2(6, 0), new Vector2(9f, 9f), -16);
+                innerRune.GetComponent<SpriteRenderer>().color = new Color(.9f, .2f, .6f, .22f);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                var box = SpriteObject(i % 2 == 0 ? "Crate" : "Barrel", i % 2 == 0 ? "crate" : "barrel", new Vector2(-8 + i * 5, -6), Vector2.one, 5, "Destructible");
+                box.AddComponent<Breakable>();
+            }
+            var chest = SpriteObject("Treasure chest", "chest", new Vector2(-10, 5), new Vector2(1.3f, 1.3f), 5);
+            chest.layer = LayerMask.NameToLayer("Interactable"); chest.AddComponent<Chest>();
+            var chestGlow = SpriteObject("Chest aura", "glow", new Vector2(-10, 5), new Vector2(2.6f, 2.6f), -6);
+            chestGlow.GetComponent<SpriteRenderer>().color = new Color(1f, .82f, .3f, .22f);
+
+            SpriteObject("Ancient statue", "statue", new Vector2(11, 6.5f), new Vector2(1.5f, 1.5f), 5);
+            SpriteObject("South statue", "statue", new Vector2(11, -6.5f), new Vector2(1.5f, 1.5f), 5);
+            if (index == 3)
+            {
+                SpriteObject("Merchant", "merchant", new Vector2(0, 2), new Vector2(2, 2), 8);
+                SpriteObject("Merchant carpet", "rune", Vector2.zero, new Vector2(7.5f, 5.5f), -12).GetComponent<SpriteRenderer>().color = new Color(.25f, .78f, .82f, .65f);
+                var campGlow = SpriteObject("Sanctuary light", "glow", new Vector2(0, 1.5f), new Vector2(8f, 8f), -13);
+                campGlow.GetComponent<SpriteRenderer>().color = new Color(.25f, .85f, .9f, .22f);
+                Pickup.Create(PickupType.Health, new Vector2(-8, 0)); Pickup.Create(PickupType.Ammo, new Vector2(-7, 0));
+            }
+        }
+    }
+}

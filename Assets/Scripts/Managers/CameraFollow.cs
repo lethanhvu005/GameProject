@@ -1,0 +1,26 @@
+using UnityEngine;
+namespace DungeonEscape
+{
+    public sealed class CameraFollow : MonoBehaviour
+    {
+        public Transform Target;
+        [SerializeField] float smoothTime = .15f;
+        Vector3 velocity; static float shake;
+        public static void Shake(float strength) { shake = Mathf.Max(shake, strength); }
+        Vector3 Destination()
+        {
+            Camera cam = GetComponent<Camera>(); float halfY = cam.orthographicSize, halfX = halfY * cam.aspect;
+            Vector3 p = Target ? Target.position : Vector3.zero;
+            p.x = Mathf.Clamp(p.x, -Mathf.Max(0, 15.5f - halfX), Mathf.Max(0, 15.5f - halfX));
+            p.y = Mathf.Clamp(p.y, -Mathf.Max(0, 9.5f - halfY), Mathf.Max(0, 9.5f - halfY)); p.z = -10; return p;
+        }
+        public void Snap() { transform.position = Destination(); velocity = Vector3.zero; }
+        void LateUpdate()
+        {
+            if (Time.timeScale == 0) return;
+            Vector3 destination = Destination();
+            transform.position = Vector3.SmoothDamp(transform.position, destination, ref velocity, smoothTime);
+            if (shake > 0) { transform.position += (Vector3)(Random.insideUnitCircle * shake); shake = Mathf.MoveTowards(shake, 0, Time.deltaTime); }
+        }
+    }
+}

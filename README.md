@@ -1,0 +1,83 @@
+# Dungeon Escape — Unity 2D / C#
+
+Game hành động top-down cho Windows, gồm 6 phòng: ba phòng chiến đấu → cửa hàng → phòng chiến đấu cuối → Dungeon Guardian. Đồ họa pixel và âm thanh được tạo riêng cho project, không cần tải asset bên ngoài.
+
+## Chạy ngay
+
+1. Chạy `Builds/Windows/DungeonEscape.exe`. Giữ nguyên thư mục `DungeonEscape_Data`, `MonoBleedingEdge` và các DLL cạnh file EXE.
+2. Hoặc trong **Unity Hub → Add → Add project from disk**, chọn chính thư mục `FinalProject` này (thư mục chứa `Assets`, `Packages`, `ProjectSettings`).
+3. Mở bằng **Unity 6000.5.9f1**, mở `Assets/Scenes/MainMenu.unity`, nhấn **Play**.
+4. Nhấn **ENTER THE DUNGEON**. Scene `Game.unity` cũng có thể chạy trực tiếp để thử gameplay.
+
+Project dùng Built-in Render Pipeline và Input Manager truyền thống. `Active Input Handling` đã cấu hình là `Input Manager (Old)`. Không cần Cinemachine, URP hoặc plugin AI. Phiên bản đã kiểm tra là Unity 6000.5.9f1; không khẳng định tương thích Unity 2022/2021 vì sử dụng API Unity 6 (`Rigidbody2D.linearVelocity`).
+
+## Điều khiển
+
+| Phím | Chức năng |
+|---|---|
+| WASD / phím mũi tên | Di chuyển 8 hướng |
+| Chuột | Ngắm |
+| Giữ chuột trái | Bắn |
+| R | Nạp đạn từ lượng dự trữ |
+| Space | Dash 0,2 giây, hồi 2 giây; miễn sát thương khi dash |
+| E | Mở rương / giao dịch khi đứng gần thương nhân |
+| 1 / 2 / 3 | Pistol / SMG / Shotgun đã mở khóa |
+| Esc | Pause / Resume; đóng shop nếu đang mở |
+
+Tiêu diệt hết quái rồi đi qua cửa **bên phải**. Cửa chưa mở thì không thể qua phòng. Nhặt rương ở góc trên trái để nhận tiếp tế và tiền. SMG có trong rương phòng 2; Shotgun có trong rương phòng 5, hoặc mua tại shop. Nhặt vật phẩm bằng cách đi qua. Bình máu đầy sẽ nằm lại để dùng sau.
+
+## Hệ thống đã triển khai
+
+- Menu, hướng dẫn, âm lượng, pause, restart, Game Over, Victory.
+- Player 100 HP, tốc độ 5; Rigidbody2D, dash, camera giới hạn trong phòng.
+- Pistol 20 damage / 12 viên / reload 1,5s; SMG 10 / 30 / 2s; Shotgun 6 pellet × 12 / 6 / 2,5s.
+- Đạn dự trữ hữu hạn, reload từng phần không mất đạn; không tự reload. Đạn và hiệu ứng dùng pool. Đạn sweep collider để tránh xuyên tường khi tốc độ cao.
+- Skeleton 50 HP, Bat 30 HP, Orc 150 HP, Archer 60 HP; Idle/Chase/Attack/Dead, AI tìm đường lưới quanh cột, Archer giữ khoảng cách và bắn mỗi 1,5 giây.
+- Guardian 2000 HP: lao tới (có báo trước), vòng 12 viên đạn, triệu hồi 3–5 Skeleton, mạnh hơn khi còn ≤50% HP. Số quái triệu hồi sống đồng thời được giới hạn để tránh tăng vô hạn.
+- Khóa/mở cửa; score clear phòng +500; combo x1–x4 với thời hạn 5 giây; coin, bình máu +25, đạn +30, rương +300, thùng phá được.
+- Shop bán máu, đạn, vũ khí, damage +10%, speed +10%, max HP +20, fire rate +10%. Không trừ tiền khi mua lại súng đã có.
+- Tường, sàn, cột, đuốc có ánh sáng nhấp nháy, bụi, thùng/barrel, xương, tượng, xích, rương, vết máu, vũ khí gãy.
+- Animation sprite theo bốn hướng, bước chạy, idle, phản hồi bắn/tấn công, hit và death; muzzle flash, hit/death/coin particles, screen flash và camera shake.
+- Nhạc dungeon/Boss và 13 hiệu ứng âm thanh; volume lưu bằng PlayerPrefs.
+- High Score, Highest Room lưu giữa các lần chạy. Không lưu tiến độ giữa run.
+
+**Quy ước gameplay:** có 6 phòng vật lý, trong đó 5 phòng chiến đấu được tính vào `Rooms Cleared`; shop không cộng clear-room score. Thắng ngay khi Guardian chết, dù còn quái triệu hồi. Coin Boss được cộng trực tiếp trước Victory để bảo đảm nhận đủ 50 coin. Potion hồi tối đa tới Max HP hiện tại, kể cả khi đã mua nâng cấp.
+
+## Cấu trúc
+
+```text
+Assets/
+  Editor/                 Bộ dựng asset/scene, build, validation
+  Scenes/                 MainMenu.unity, Game.unity
+  Scripts/
+    Player/               Movement, Aim, Shooting, Health, Dash
+    Weapons/              Weapon, WeaponManager, Bullet
+    Enemy/                AI, Attack, Archer, Health, Boss
+    Items/                Pickup, Coin, Potion, Ammo, Chest, Breakable
+    Managers/             Game, Room, Score, Shop, Audio, Save, Camera...
+    UI/                   UIManager, ActorVisual, EffectPool, TorchFlame
+    Diagnostics/          Kiểm thử runtime, chỉ biên dịch trong Editor
+  Resources/
+    Art/                  PNG pixel art, 32×32, Point filter, 32 PPU
+    Audio/                WAV nhạc và SFX
+    Weapons/              ScriptableObject thông số 3 súng
+    Prefabs/              Các prefab thực sự được runtime sử dụng
+  Prefabs/                Bản prefab để tham khảo theo nhóm
+  Materials/              PhysicsMaterial2D không ma sát
+Docs/UNITY_SETUP.md        Component, Inspector, layer và 26 bước
+Docs/VALIDATION.md         Phạm vi kiểm thử và cách chạy lại
+Builds/Windows/            Bản Windows x64
+Logs/                     Log build và validation
+```
+
+**Chỉnh gameplay ở `Assets/Resources/Prefabs`**. Các bản trong `Assets/Prefabs` là bản tham khảo, không phải nguồn runtime. Tất cả PNG/WAV/scene/prefab đã được tạo sẵn và lưu trên đĩa. Phòng được dựng khi chạy; scene trong Edit Mode chỉ có Camera và Dungeon Systems. UI dùng IMGUI vẽ theo khung 1280×720 và tự scale theo cửa sổ. Animation dùng `ActorVisual`, không cần Animator Controller hoặc kéo thả clip.
+
+## Build lại
+
+Trong Unity: **Dungeon Escape → 3. Build Windows x64**. Hoặc **File → Build Profiles → Windows**, giữ thứ tự `MainMenu`, `Game`, chọn **Build**.
+
+Menu **Dungeon Escape → 1. Generate project assets and scenes** sẽ tạo lại asset và ghi đè các scene/prefab/thông số mẫu. Chỉ dùng khi cần tái tạo project; không dùng sau khi đã tùy chỉnh mà chưa sao lưu.
+
+## Mã nguồn và quyền dùng
+
+Toàn bộ pixel art/âm thanh do `DungeonArt.cs` và `DungeonAudio.cs` tạo theo thuật toán, không dùng tài nguyên tải từ internet. Bạn có thể chỉnh sửa và dùng các mã nguồn/asset tự tạo này trong bài tập. Unity và các package giữ giấy phép riêng của nhà cung cấp.

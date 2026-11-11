@@ -1,0 +1,18 @@
+using UnityEngine;
+namespace DungeonEscape
+{
+    public sealed class EnemyArcher : MonoBehaviour
+    {
+        public int Damage = 15;
+        public float FireInterval = 1.5f, ProjectileSpeed = 8;
+        float nextFire;
+        void Start() { nextFire = Time.time + 1; }
+        public void TryFire(Vector2 direction)
+        {
+            if (Time.time < nextFire) return;
+            nextFire = Time.time + FireInterval;
+            Bullet.Spawn((Vector2)transform.position + direction * .65f, direction, ProjectileSpeed, Damage, true);
+            GetComponent<ActorVisual>().Attack();
+        }
+    }
+}
