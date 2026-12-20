@@ -15,7 +15,8 @@ namespace DungeonEscape
         {
             origin = transform.position; born = Time.time;
             var renderer = GetComponent<SpriteRenderer>();
-            renderer.sprite = RuntimeSprite.Load(Type == PickupType.Coin ? "coin" : Type == PickupType.Health ? "health" : "ammo");
+            string key = Type == PickupType.Coin ? "coin" : Type == PickupType.Health ? "health" : "ammo";
+            renderer.sprite = DungeonAtlas.Get(key, key);
         }
         void Update()
         {
@@ -29,7 +30,8 @@ namespace DungeonEscape
                     origin = Vector3.MoveTowards(origin, target, (8.5f - dist * 2f) * Time.deltaTime);
                 }
             }
-            transform.position = origin + Vector3.up * Mathf.Sin((Time.time - born) * 4) * .08f;
+            float bob = UIManager.Instance && UIManager.Instance.ReducedMotion ? 0 : Mathf.Sin((Time.time - born) * 4) * .08f;
+            transform.position = origin + Vector3.up * bob;
         }
         void OnTriggerEnter2D(Collider2D other) { Collect(other.GetComponent<PlayerHealth>()); }
         void OnTriggerStay2D(Collider2D other) { Collect(other.GetComponent<PlayerHealth>()); }
@@ -45,8 +47,9 @@ namespace DungeonEscape
             }
             else if (Type == PickupType.Health)
             {
-                player.Heal(25);
-                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+25 Máu", new Color(.35f, 1f, .55f), 15);
+                int healed = Mathf.Min(25, player.Maximum - player.Current);
+                player.Heal(healed);
+                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+" + healed + " Máu", new Color(.35f, 1f, .55f), 15);
             }
             else
             {

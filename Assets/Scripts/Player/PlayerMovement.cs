@@ -1,6 +1,7 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    [DefaultExecutionOrder(-30)]
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class PlayerMovement : MonoBehaviour
     {

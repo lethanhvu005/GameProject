@@ -1,29 +1,46 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    // Movement and dash update first. Shooting reads this frame's pose in Update.
+    [DefaultExecutionOrder(-10)]
     public sealed class PlayerAim : MonoBehaviour
     {
         public Transform Gun;
-        public Vector2 Direction { get; private set; } = Vector2.right;
-        public Vector2 Muzzle => (Vector2)Gun.position + Direction * .7f;
+        public Vector2 Direction { get; private set; } = Vector2.down;
+        public Vector2 Muzzle => (Vector2)Gun.position + Direction * barrelLength;
         Camera view;
-        float recoil, flashTimer;
-        SpriteRenderer muzzleFlash;
+        PlayerMovement movement;
+        PlayerDash dash;
+        SpriteRenderer weapon, muzzleFlash;
+        float recoil, flashTimer, aimUntil, barrelLength = .55f;
+        Vector2 lastPointer;
+        bool inverted;
+        void Awake()
+        {
+            movement = GetComponent<PlayerMovement>();
+            dash = GetComponent<PlayerDash>();
+            weapon = Gun.GetComponent<SpriteRenderer>();
+        }
         void Start()
         {
             view = Camera.main;
+            lastPointer = Input.mousePosition;
             var flashGo = new GameObject("Muzzle flash");
             flashGo.transform.SetParent(Gun, false);
-            flashGo.transform.localPosition = new Vector3(.55f, 0, 0);
+            flashGo.transform.localPosition = Vector3.right * barrelLength;
             flashGo.transform.localScale = Vector3.one * 1.4f;
             muzzleFlash = flashGo.AddComponent<SpriteRenderer>();
             muzzleFlash.sprite = RuntimeSprite.Load("glow");
             muzzleFlash.sortingOrder = 25;
             muzzleFlash.color = new Color(1, .85f, .35f, 0);
         }
+        public void SortWeapon(bool behind, int bodyOrder)
+        {
+            weapon.sortingOrder = bodyOrder + (behind ? -1 : 5);
+        }
         public void Kick(bool empowered = false)
         {
-            recoil = empowered ? .18f : .11f;
+            recoil = empowered ? .13f : .08f;
             flashTimer = Time.time + .065f;
             if (muzzleFlash)
             {
@@ -33,17 +50,35 @@ namespace DungeonEscape
         }
         void Update()
         {
-            if (!GameManager.Instance.IsPlaying) return;
+            Vector2 pointer = Input.mousePosition;
+            bool moved = (pointer - lastPointer).sqrMagnitude >= 1f;
+            lastPointer = pointer;
+            if (!GameManager.Instance.IsPlaying || (UIManager.Instance && UIManager.Instance.BlocksShooting))
+            {
+                aimUntil = 0;
+                return;
+            }
             if (!view) view = Camera.main;
-            Vector2 mouse = view.ScreenToWorldPoint(Input.mousePosition);
-            Direction = (mouse - (Vector2)transform.position).normalized;
-            if (Direction.sqrMagnitude < .1f) Direction = Vector2.right;
+            Vector2 travel = dash.IsDashing ? dash.Direction : movement.Direction;
+            bool firing = Input.GetMouseButton(0);
+            if (moved || firing) aimUntil = Time.time + .18f;
+            bool aiming = firing || (!dash.IsDashing && Time.time < aimUntil);
+            if (aiming && view)
+            {
+                Vector2 delta = view.ScreenToWorldPoint(pointer) - transform.position;
+                if (delta.sqrMagnitude > .0025f) Direction = delta.normalized;
+            }
+            else if (travel.sqrMagnitude > .01f) Direction = travel.normalized;
+
+            // The gun pivot is on the bore. Keep the muzzle and the shot on one ray.
             recoil = Mathf.MoveTowards(recoil, 0, Time.deltaTime * 1.2f);
-            Vector2 offset = Direction * (.22f - recoil);
-            Gun.localPosition = new Vector3(offset.x, -.12f + Direction.y * .18f + offset.y * .2f, 0);
+            Gun.localPosition = Direction * (.34f - recoil);
             Gun.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg);
-            Gun.localScale = new Vector3(1, Direction.x < 0 ? -1 : 1, 1);
-            if (muzzleFlash && Time.time >= flashTimer)
+            if (Mathf.Abs(Direction.x) > .08f) inverted = Direction.x < 0;
+            Gun.localScale = new Vector3(1, inverted ? -1 : 1, 1);
+            if (weapon.sprite) barrelLength = weapon.sprite.bounds.max.x;
+            muzzleFlash.transform.localPosition = Vector3.right * barrelLength;
+            if (Time.time >= flashTimer)
             {
                 var c = muzzleFlash.color;
                 c.a = Mathf.MoveTowards(c.a, 0, Time.deltaTime * 18f);

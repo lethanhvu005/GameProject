@@ -268,7 +268,7 @@ namespace DungeonEscape
         static readonly string[] Keys = { "WASD / Mũi tên", "Chuột trái", "R", "SPACE", "E", "1 / 2 / 3", "ESC", "F11" };
         static readonly string[] Tips =
         {
-            "Di chuyển theo 8 hướng", "Rê chuột để ngắm, giữ để bắn", "Nạp đạn từ kho dự trữ",
+            "Di chuyển và quay người theo 8 hướng", "Rê chuột để ngắm, giữ bắn để vừa lùi vừa bắn", "Nạp đạn từ kho dự trữ",
             "Lướt né đòn, bắn ngay sau đó để gây 150% sát thương",
             "Mở rương, nhận chúc phúc hoặc giao dịch", "Đổi súng lục, tiểu liên hoặc súng hoa cải",
             "Tạm dừng, tiếp tục hoặc đóng cửa sổ", "Bật hoặc tắt toàn màn hình"
@@ -293,6 +293,18 @@ namespace DungeonEscape
             if (Button(300, 585, 680, "QUAY LẠI", teal)) howTo = false;
         }
         public bool ReducedMotion => reduceMotion;
+        static readonly string[] ShopIcons = { "health", "ammo", "smg", "shotgun", "sword", "arrow", "hero", "pistol" };
+        static void Icon(Rect box, string key)
+        {
+            Sprite sprite = DungeonAtlas.Get(key, "coin");
+            if (!sprite) return;
+            Rect source = sprite.rect;
+            Texture2D sheet = sprite.texture;
+            float scale = Mathf.Min(box.width / source.width, box.height / source.height);
+            Vector2 size = source.size * scale;
+            GUI.DrawTextureWithTexCoords(new Rect(box.center - size * .5f, size), sheet,
+                new Rect(source.x / sheet.width, source.y / sheet.height, source.width / sheet.width, source.height / sheet.height));
+        }
         void DrawHUD()
         {
             var g = GameManager.Instance;
@@ -319,7 +331,8 @@ namespace DungeonEscape
 
             Panel(new Rect(956, 6, 310, 49));
             Text(new Rect(970, 9, 180, 22), s.Points.ToString("N0") + " ĐIỂM", small, Color.white);
-            Text(new Rect(1110, 9, 142, 22), s.Coins + " VÀNG", right, gold);
+            Icon(new Rect(1150, 12, 16, 16), "coin");
+            Text(new Rect(1168, 9, 84, 22), s.Coins + " VÀNG", right, gold);
             Text(new Rect(970, 29, 145, 22), s.Combo >= 3 ? "HÚT MÁU x" + s.Combo : "COMBO x" + s.Combo, small, s.Combo >= 3 ? crimson : muted);
             Meter(1100, 37, 152, 6, s.ComboTimer, s.Combo >= 3 ? crimson : gold);
 
@@ -332,7 +345,8 @@ namespace DungeonEscape
                 if (w.Index == i) OutlineBox(slot, teal, 2);
                 Text(slot, w.Has(i) ? (i + 1).ToString() : "-", centered, w.Index == i ? teal : muted);
             }
-            Text(new Rect(138, 669, 145, 24), WeaponNamesVi[w.Index], small, Color.white);
+            Icon(new Rect(138, 669, 40, 24), w.Current.Title.ToLowerInvariant());
+            Text(new Rect(185, 669, 108, 24), WeaponNamesVi[w.Index], small, Color.white);
             Text(new Rect(252, 669, 138, 24), w.Ammo + " / " + w.Reserve, right, w.Ammo == 0 ? crimson : brightGold);
             Meter(138, 696, 252, 7, w.Reloading ? w.ReloadProgress : (float)w.Ammo / w.Current.Magazine, w.Reloading ? gold : teal);
             Panel(new Rect(910, 665, 356, 49), dash.EmpoweredShot ? gold : teal);
@@ -421,7 +435,8 @@ namespace DungeonEscape
             var g = GameManager.Instance;
             var w = g.Player.GetComponent<WeaponManager>();
             Panel(new Rect(206, 96, 868, 528));
-            Text(new Rect(246, 126, 530, 42), "TRẠM THƯƠNG NHÂN", heading, gold);
+            Icon(new Rect(246, 115, 54, 54), "merchant");
+            Text(new Rect(312, 126, 460, 42), "TRẠM THƯƠNG NHÂN", heading, gold);
             Text(new Rect(784, 126, 250, 42), g.Score.Coins + " VÀNG", right, brightGold);
             Text(new Rect(246, 171, 770, 30), "Chọn vật phẩm để mua ngay. Nhấn E hoặc Esc để đóng.", normal, muted);
             for (int i = 0; i < ShopManager.Labels.Length; i++)
@@ -436,7 +451,8 @@ namespace DungeonEscape
                 bool hover = available && card.Contains(Event.current.mousePosition);
                 Fill(card, hover ? new Color(.13f, .25f, .31f) : slate);
                 OutlineBox(card, hover ? teal : available ? gold : panelInner);
-                Text(new Rect(x + 14, y, 235, 55), ShopManager.Labels[i], normal, available ? Color.white : muted);
+                Icon(new Rect(x + 10, y + 8, 39, 39), ShopIcons[i]);
+                Text(new Rect(x + 60, y, 190, 55), ShopManager.Labels[i], normal, available ? Color.white : muted);
                 string price = owned ? "ĐÃ CÓ" : full ? "ĐẦY MÁU" : missing > 0 ? "THIẾU " + missing : cost + " VÀNG";
                 Text(new Rect(x + 245, y, 124, 55), price, right, available ? brightGold : muted);
                 if (GUI.Button(card, GUIContent.none, GUIStyle.none) && available) shop.Buy(i);

@@ -70,11 +70,15 @@ namespace DungeonEscape
                 for (int i = 1; i <= 4; i++)
                     EffectPool.Burst((Vector2)transform.position + ChargeDirection * (i * 1.6f), new Color(1f, .2f, .3f, .85f), 1);
             }
+        }
+        void LateUpdate()
+        {
+            if (!GameManager.Instance.IsPlaying) return;
             if (Charging && Time.time >= nextGhost && visual && visual.Body)
             {
                 nextGhost = Time.time + .04f;
                 var sr = visual.Body.GetComponent<SpriteRenderer>();
-                EffectPool.Ghost(sr.sprite, visual.Body.position, transform.localScale, new Color(1f, .2f, .55f, .55f), .24f);
+                EffectPool.Ghost(sr.sprite, visual.Body.position, visual.Body.lossyScale, new Color(1f, .2f, .55f, .55f), .24f, sr.flipX);
             }
         }
         void OnCollisionStay2D(Collision2D collision)

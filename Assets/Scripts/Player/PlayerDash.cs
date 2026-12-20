@@ -1,6 +1,7 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    [DefaultExecutionOrder(-20)]
     public sealed class PlayerDash : MonoBehaviour
     {
         [SerializeField] float duration = .2f, cooldown = 2, speed = 16;
@@ -16,6 +17,10 @@ namespace DungeonEscape
         {
             if (!GameManager.Instance.IsPlaying) return;
             if (Input.GetKeyDown(KeyCode.Space)) TryDash();
+        }
+        void LateUpdate()
+        {
+            if (!GameManager.Instance.IsPlaying) return;
             if (IsDashing && Time.time > trailTime)
             {
                 trailTime = Time.time + .028f;
@@ -23,7 +28,7 @@ namespace DungeonEscape
                 if (visual && visual.Body)
                 {
                     var sr = visual.Body.GetComponent<SpriteRenderer>();
-                    EffectPool.Ghost(sr.sprite, visual.Body.position, transform.localScale * 1.35f, new Color(.25f, .95f, 1f, .58f), .22f, sr.flipX);
+                    EffectPool.Ghost(sr.sprite, visual.Body.position, visual.Body.lossyScale, new Color(.25f, .95f, 1f, .58f), .22f, sr.flipX);
                 }
             }
         }

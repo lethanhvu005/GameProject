@@ -11,8 +11,8 @@ namespace DungeonEscape
         {
             if (Time.time < nextFire) return;
             nextFire = Time.time + FireInterval;
-            Bullet.Spawn((Vector2)transform.position + direction * .65f, direction, ProjectileSpeed, Damage, true);
-            GetComponent<ActorVisual>().Attack();
+            Bullet.Spawn((Vector2)transform.position + direction * .65f, direction, ProjectileSpeed, Damage, true, arrow: true);
+            GetComponent<ActorVisual>().Attack(direction);
         }
     }
 }

@@ -26,6 +26,8 @@ namespace DungeonEscape
         public Vector2 ShrinePosition => new Vector2(0, 5.5f);
         readonly HashSet<EnemyHealth> enemies = new HashSet<EnemyHealth>();
         GameObject door; SpriteRenderer doorVisual, gateGlow, shrineVisual, shrineGlow, exitArrow;
+        SpriteRenderer merchant;
+        FacingSprites merchantViews;
         bool transitioning, shrineUsed, roomDamaged;
         void Awake() { Spawner = GetComponent<EnemySpawner>(); }
         public void CreateBackdrop() { BuildRoom(0); }
@@ -34,6 +36,7 @@ namespace DungeonEscape
         {
             transitioning = true; Bullet.ClearAll();
             if (Root) { Root.gameObject.SetActive(false); Destroy(Root.gameObject); }
+            merchant = null; merchantViews = null; exitArrow = null;
             enemies.Clear(); Boss = null; Index = index; Cleared = false;
             shrineVisual = null; shrineGlow = null; shrineUsed = false; roomDamaged = false;
             BuildRoom(index);
@@ -76,12 +79,21 @@ namespace DungeonEscape
         {
             if (transitioning || !GameManager.Instance.IsPlaying || !GameManager.Instance.Player) return;
             Vector2 p = GameManager.Instance.Player.transform.position;
-            if (Cleared && p.x > 13 && Mathf.Abs(p.y) < 1.25f && Index < 5) EnterRoom(Index + 1);
+            if (Cleared && p.x > 13 && Mathf.Abs(p.y) < 1.25f && Index < 5)
+            {
+                EnterRoom(Index + 1);
+                return;
+            }
+            if (merchant)
+            {
+                Vector2 delta = p - (Vector2)merchant.transform.position;
+                if (delta.sqrMagnitude > .12f) merchantViews.Apply(merchant, delta.sqrMagnitude < 36 ? delta : Vector2.down);
+            }
 
             if (exitArrow && Cleared)
             {
                 float offset = UIManager.Instance.ReducedMotion ? 0 : .15f * Mathf.Sin(Time.time * 4);
-                exitArrow.transform.localPosition = new Vector3(13.4f + offset, 0, 0);
+                exitArrow.transform.localPosition = new Vector3(12.6f + offset, 0, 0);
             }
             if (ShrineAvailable && shrineGlow && !UIManager.Instance.ReducedMotion)
             {
@@ -115,9 +127,10 @@ namespace DungeonEscape
         }
         void OpenDoor()
         {
-            exitArrow = RoomArt.Ornament(this, "Open passage", 13.4f, 0, 1.6f, 1.6f, 7, 7, new Color(.4f, 1, .82f));
+            exitArrow = RoomArt.Ornament(this, "Open passage", 12.6f, 0, 1.6f, 1.6f, 7, 7, new Color(.4f, 1, .82f));
             door.GetComponent<Collider2D>().enabled = false;
-            doorVisual.color = new Color(.25f, 1f, .78f, .35f);
+            doorVisual.sprite = DungeonAtlas.Get("portal", "door");
+            doorVisual.color = Color.white;
             if (gateGlow) gateGlow.color = new Color(.2f, 1f, .8f, .45f);
             EffectPool.Shockwave(door.transform.position, new Color(.3f, 1f, .85f, .9f), 3.8f, .35f);
             EffectPool.Burst(door.transform.position, new Color(.3f, 1f, .85f), 20);
@@ -205,12 +218,17 @@ namespace DungeonEscape
                 SpriteObject("West wall", "wall", new Vector2(-15, y), Vector2.one, 4, "Wall");
                 if (Mathf.Abs(y) > 1) SpriteObject("East wall", "wall", new Vector2(15, y), Vector2.one, 4, "Wall");
             }
-            door = SpriteObject("Exit gate", "door", new Vector2(14.5f, 0), new Vector2(1, 3), 5, "Wall");
-            doorVisual = door.GetComponent<SpriteRenderer>();
+            // Keep the wall collider and the room transition independent of the wider arch artwork.
+            door = new GameObject("Exit barrier");
+            door.transform.SetParent(Root, false);
+            door.transform.localPosition = new Vector3(14.5f, 0, 0);
+            door.layer = LayerMask.NameToLayer("Wall");
+            door.AddComponent<BoxCollider2D>().size = new Vector2(1, 3);
+            doorVisual = SpriteObject("Exit gate", "door", new Vector2(14.65f, 0), new Vector2(2.55f, 3), 5).GetComponent<SpriteRenderer>();
             gateGlow = SpriteObject("Exit gate glow", "glow", new Vector2(14.1f, 0), new Vector2(3.5f, 4.5f), -4).GetComponent<SpriteRenderer>();
             gateGlow.color = new Color(1f, .3f, .35f, .25f);
 
-            var entrance = SpriteObject("Entrance", "door", new Vector2(-14.4f, 0), new Vector2(1, 3), 5);
+            var entrance = SpriteObject("Entrance", "door", new Vector2(-14.65f, 0), new Vector2(2.55f, 3), 5);
             entrance.GetComponent<SpriteRenderer>().color = new Color(.65f, .7f, .8f, .7f);
 
             for (int i = 0; i < 6; i++)
@@ -263,7 +281,8 @@ namespace DungeonEscape
             SpriteObject("South statue", "statue", new Vector2(11, -6.5f), new Vector2(1.5f, 1.5f), 5);
             if (index == 3)
             {
-                SpriteObject("Merchant", "merchant", new Vector2(0, 2), new Vector2(2, 2), 8);
+                merchant = SpriteObject("Merchant", "merchant", new Vector2(0, 2), new Vector2(2, 2), 8).GetComponent<SpriteRenderer>();
+                merchantViews = new FacingSprites("merchant");
                 SpriteObject("Merchant carpet", "rune", Vector2.zero, new Vector2(7.5f, 5.5f), -12).GetComponent<SpriteRenderer>().color = new Color(.25f, .78f, .82f, .65f);
                 var campGlow = SpriteObject("Sanctuary light", "glow", new Vector2(0, 1.5f), new Vector2(8f, 8f), -13);
                 campGlow.GetComponent<SpriteRenderer>().color = new Color(.25f, .85f, .9f, .22f);

@@ -1,11 +1,12 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    [DefaultExecutionOrder(-40)]
     public sealed class ActorVisual : MonoBehaviour
     {
         public string ArtName = "hero";
         public Transform Body;
-        SpriteRenderer renderer2D, aura; Sprite[] frames; Rigidbody2D physicsBody;
+        SpriteRenderer renderer2D, aura; FacingSprites views; EnemyAI ai; Rigidbody2D physicsBody;
         PlayerAim playerAim; EnemyHealth enemyHealth; BossController boss;
         float flashEnd, attackEnd, deadAt = -1, nextStepDust; Vector2 facing = Vector2.down;
         Color baseTint = Color.white;
@@ -13,14 +14,9 @@ namespace DungeonEscape
         {
             renderer2D = Body.GetComponent<SpriteRenderer>(); physicsBody = GetComponent<Rigidbody2D>();
             playerAim = GetComponent<PlayerAim>(); enemyHealth = GetComponent<EnemyHealth>(); boss = GetComponent<BossController>();
-            frames = new Sprite[4];
-            for (int i = 0; i < frames.Length; i++)
-            {
-                string key = ArtName;
-                if (ArtName == "hero" && i != 0) key = i == 1 ? "back" : "side";
-                frames[i] = DungeonAtlas.Get(key, ArtName + "_" + (i * 2));
-            }
-
+            ai = GetComponent<EnemyAI>();
+            views = new FacingSprites(ArtName);
+            views.Apply(renderer2D, facing);
             var glowGo = new GameObject("Ambient aura");
             glowGo.transform.SetParent(transform, false);
             glowGo.transform.localPosition = new Vector3(0, -.05f, 0);
@@ -38,17 +34,36 @@ namespace DungeonEscape
             if (aura) aura.color = new Color(tint.r, tint.g, tint.b, .35f);
         }
         public void Flash() { flashEnd = Time.time + .14f; }
-        public void Attack() { attackEnd = Time.time + .18f; }
+        Vector2 strike;
+        public void Attack() { Attack(Vector2.zero); }
+        public void Attack(Vector2 direction)
+        {
+            attackEnd = Time.time + .18f;
+            strike = direction;
+        }
+        Vector2 LookDirection(Vector2 movement)
+        {
+            if (playerAim) return playerAim.Direction;
+            if (boss && (boss.Telegraphing || boss.Charging)) return boss.ChargeDirection;
+            if (Time.time < attackEnd && strike.sqrMagnitude > .001f) return strike;
+            var game = GameManager.Instance;
+            if (ai && ai.State == AIState.Attack && game && game.Player)
+                return game.Player.transform.position - transform.position;
+            if (ai && ai.Motion.sqrMagnitude > .001f) return ai.Motion;
+            return movement;
+        }
         public void Die() { deadAt = Time.unscaledTime; if (aura) aura.enabled = false; }
         void LateUpdate()
         {
             Vector2 move = physicsBody.linearVelocity;
-            if (playerAim) facing = playerAim.Direction;
-            else if (move.sqrMagnitude > .01f) facing = move;
-            int direction = Mathf.Abs(facing.x) > Mathf.Abs(facing.y) ? (facing.x > 0 ? 2 : 3) : (facing.y > 0 ? 1 : 0);
+            if (deadAt < 0 && GameManager.Instance && GameManager.Instance.IsPlaying)
+            {
+                Vector2 look = LookDirection(move);
+                if (look.sqrMagnitude > .001f) facing = look;
+                views.Apply(renderer2D, facing);
+                if (playerAim) playerAim.SortWeapon(views.FacingAway, renderer2D.sortingOrder);
+            }
             bool moving = move.sqrMagnitude > .05f;
-            renderer2D.sprite = frames[direction];
-            renderer2D.flipX = playerAim ? direction == 3 : facing.x < 0;
 
             Color targetColor = baseTint;
             if (boss && boss.PhaseTwo) targetColor = Color.Lerp(baseTint, new Color(1f, .55f, .85f), .5f + Mathf.Sin(Time.time * 8) * .3f);
@@ -59,8 +74,8 @@ namespace DungeonEscape
             float sy = 1 - attackRatio * .12f + (moving ? -Mathf.Sin(Time.time * 20) * .04f : Mathf.Sin(Time.time * 3) * .025f);
             if (ArtName == "bat") sy += Mathf.Sin(Time.time * 18) * .18f;
             Body.localScale = new Vector3(sx, sy, 1);
-            float tilt = moving ? Mathf.Clamp(-move.x * 1.6f, -7f, 7f) : 0;
-            if (moving && ArtName != "bat") tilt += Mathf.Sin(Time.time * 10) * 4f;
+            float tilt = moving ? Mathf.Clamp(-move.x, -4f, 4f) : 0;
+            if (moving && ArtName != "bat") tilt += Mathf.Sin(Time.time * 10) * 2f;
             Body.localRotation = Quaternion.Euler(0, 0, tilt);
             Body.localPosition = Vector3.up * (moving ? Mathf.Abs(Mathf.Sin(Time.time * 10)) * .06f : Mathf.Sin(Time.time * 2.5f) * .02f);
 

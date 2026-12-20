@@ -7,24 +7,25 @@ namespace DungeonEscape
         static readonly Queue<Bullet> Pool = new Queue<Bullet>();
         Vector2 direction; float speed, expires, nextTrail; int damage, mask; bool hostile, critical;
         SpriteRenderer visual;
-        public static Bullet Spawn(Vector2 position, Vector2 direction, float speed, int damage, bool hostile, bool critical = false)
+        public static Bullet Spawn(Vector2 position, Vector2 direction, float speed, int damage, bool hostile, bool critical = false, bool arrow = false)
         {
             Bullet bullet = null;
             while (Pool.Count > 0 && bullet == null) bullet = Pool.Dequeue();
             if (!bullet)
             {
                 var go = new GameObject("Pooled projectile"); bullet = go.AddComponent<Bullet>();
-                bullet.visual = go.AddComponent<SpriteRenderer>(); bullet.visual.sprite = RuntimeSprite.Load("projectile");
+                bullet.visual = go.AddComponent<SpriteRenderer>();
                 bullet.visual.sortingOrder = 50;
                 var collider = go.AddComponent<CircleCollider2D>(); collider.radius = .10f; collider.isTrigger = true;
             }
+            bullet.visual.sprite = arrow ? DungeonAtlas.Get("arrow", "projectile") : RuntimeSprite.Load("projectile");
             bullet.hostile = hostile; bullet.critical = critical; bullet.damage = damage; bullet.direction = direction.normalized; bullet.speed = speed;
             bullet.mask = LayerMask.GetMask("Wall", hostile ? "Player" : "Enemy", "Destructible");
             bullet.expires = Time.time + 3; bullet.nextTrail = Time.time + .025f;
             bullet.transform.position = position;
             bullet.transform.localScale = Vector3.one * (critical ? 1.35f : 1f);
             bullet.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
-            bullet.visual.color = hostile ? new Color(1, .28f, .38f) : (critical ? new Color(1f, .88f, .25f) : new Color(.45f, .96f, 1f));
+            bullet.visual.color = arrow ? new Color(1f, .65f, .65f) : hostile ? new Color(1, .28f, .38f) : (critical ? new Color(1f, .88f, .25f) : new Color(.45f, .96f, 1f));
             bullet.gameObject.layer = LayerMask.NameToLayer(hostile ? "EnemyBullet" : "Bullet");
             bullet.gameObject.SetActive(true); return bullet;
         }

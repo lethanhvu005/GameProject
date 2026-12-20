@@ -17,10 +17,18 @@ Bản EXE có sẵn trong `Builds/Windows` được tạo trước lần đổi 
 - Trong **Cài đặt**, bật **Giảm rung & chớp sáng** để tắt rung camera, chớp đỏ toàn màn hình và giảm chuyển động trang trí.
 - Khi hết đạn, tâm ngắm báo nạp hoặc hết dự trữ. Khi nạp, thanh tiến độ xuất hiện ngay dưới tâm ngắm.
 - Màu cờ và thảm thay đổi theo phòng. Mũi tên xanh đánh dấu cổng đã mở. Hào quang rương tắt sau khi nhận đồ.
-- Nhân vật chính có hình trước, sau và bên, lật theo hướng ngắm. Quái dùng hình riêng từng loại, lật ngang theo hướng di chuyển. Chuyển động bước chạy, tấn công và ngã được xử lý trong `ActorVisual`.
-- Nếu thay `Assets/Resources/DungeonCast.png`, cập nhật các vùng ảnh trong `Assets/Scripts/UI/DungeonAtlas.cs` theo tọa độ tính từ góc trên trái.
+- Nhân vật và năm loại quái có tám hướng nhìn. Khi chỉ nhấn phím, nhân vật nhìn theo hướng chạy. Khi rê chuột hoặc giữ bắn, nhân vật quay theo tâm ngắm. Thả phím và ngừng ngắm để giữ hướng cuối.
+- Cung thủ nhìn về người chơi khi lùi bắn. Hộ Vệ giữ hướng lao từ lúc báo đòn. Thương nhân quay theo bốn hướng khi người chơi đến gần.
+- Các hình phía trước, bên, sau và chéo nằm trong `DungeonCast.png`, `DungeonTurns.png` và `DungeonDiagonals.png`. Vũ khí, vật phẩm và cổng nằm trong `DungeonGear.png`. Tọa độ cắt ảnh tính từ góc trên trái trong `Assets/Scripts/UI/DungeonAtlas.cs`.
+- Trong Editor, chọn **Dungeon Escape → Validate direction sprites** để kiểm tra chuyển hướng, lật hình và tải tài nguyên.
 
-Project dùng Built-in Render Pipeline và Input Manager truyền thống. `Active Input Handling` đã cấu hình là `Input Manager (Old)`. Không cần Cinemachine, URP hoặc plugin AI. Phiên bản đã kiểm tra là Unity 6000.5.9f1; không khẳng định tương thích Unity 2022/2021 vì sử dụng API Unity 6 (`Rigidbody2D.linearVelocity`).
+### Bảng xem trước hướng nhân vật
+
+Các hàng lần lượt là nhân vật chính, bộ xương, Orc, cung thủ, dơi, Hộ Vệ và thương nhân. Hàng cuối là các vật phẩm và cảnh vật. Bảng được dựng từ các vùng ảnh trong bộ sprite.
+
+![Tám hướng nhìn và vật phẩm](Docs/DirectionPreview.png)
+
+Project dùng Built-in Render Pipeline và Input Manager truyền thống. `Active Input Handling` đã cấu hình là `Input Manager (Old)`. Không cần Cinemachine, URP hoặc plugin AI. Dự án dùng API Unity 6 (`Rigidbody2D.linearVelocity`).
 
 ## Điều khiển
 
@@ -91,5 +99,5 @@ Menu **Dungeon Escape → 1. Generate project assets and scenes** sẽ tạo l�
 
 ## Mã nguồn và quyền dùng
 
-Nền menu `DungeonGate.png` và bộ hình `DungeonCast.png` được tạo bằng AI cho dự án. Logo, sàn, tường, cờ và thảm được vẽ bằng mã trong `GateLogo.cs` và `RoomArt.cs`. Các tài nguyên gốc do `DungeonArt.cs` và `DungeonAudio.cs` tạo. Unity và các package giữ giấy phép riêng của nhà cung cấp.
+Nền menu `DungeonGate.png` và các bộ hình `DungeonCast.png`, `DungeonTurns.png`, `DungeonDiagonals.png`, `DungeonGear.png` được tạo bằng AI cho dự án. Logo, sàn, tường, cờ và thảm được vẽ bằng mã trong `GateLogo.cs` và `RoomArt.cs`. Các tài nguyên gốc do `DungeonArt.cs` và `DungeonAudio.cs` tạo. Unity và các package giữ giấy phép riêng của nhà cung cấp.
 

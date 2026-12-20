@@ -38,7 +38,7 @@ namespace DungeonEscape
         {
             if (!unlocked[index]) return;
             Reloading = false; Index = index;
-            GetComponent<PlayerAim>().Gun.GetComponent<SpriteRenderer>().sprite = RuntimeSprite.Load(Current.Title.ToLower());
+            GetComponent<PlayerAim>().Gun.GetComponent<SpriteRenderer>().sprite = DungeonAtlas.Get(Current.Title.ToLowerInvariant(), Current.Title.ToLowerInvariant());
         }
         public bool Consume() { if (Reloading || Ammo <= 0) return false; magazines[Index]--; return true; }
         public void AddAmmo(int amount) { Reserve += amount; }
