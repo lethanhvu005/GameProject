@@ -13,7 +13,7 @@ namespace DungeonEscape
             if (!cam) return;
             // Ensure the entire 31x19 room + top/bottom HUD docks fit comfortably without HUD covering the walls.
             float minHalfWidth = 16.2f;
-            float minHalfHeight = 11.2f;
+            float minHalfHeight = 11.25f;
             cam.orthographicSize = Mathf.Max(minHalfHeight, minHalfWidth / Mathf.Max(.5f, cam.aspect));
         }
         Vector3 Destination()
@@ -30,6 +30,7 @@ namespace DungeonEscape
             if (Time.timeScale == 0) { FitViewport(); return; }
             Vector3 destination = Destination();
             transform.position = Vector3.SmoothDamp(transform.position, destination, ref velocity, smoothTime);
+            if (UIManager.Instance && UIManager.Instance.ReducedMotion) shake = 0;
             if (shake > 0) { transform.position += (Vector3)(Random.insideUnitCircle * shake); shake = Mathf.MoveTowards(shake, 0, Time.deltaTime); }
         }
     }

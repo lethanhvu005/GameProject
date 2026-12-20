@@ -23,7 +23,7 @@ namespace DungeonEscape
                 if (visual && visual.Body)
                 {
                     var sr = visual.Body.GetComponent<SpriteRenderer>();
-                    EffectPool.Ghost(sr.sprite, visual.Body.position, transform.localScale * 1.35f, new Color(.25f, .95f, 1f, .58f), .22f);
+                    EffectPool.Ghost(sr.sprite, visual.Body.position, transform.localScale * 1.35f, new Color(.25f, .95f, 1f, .58f), .22f, sr.flipX);
                 }
             }
         }

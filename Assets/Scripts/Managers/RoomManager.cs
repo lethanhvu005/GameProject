@@ -25,7 +25,7 @@ namespace DungeonEscape
         public bool ShrineAvailable => shrineVisual != null && !shrineUsed;
         public Vector2 ShrinePosition => new Vector2(0, 5.5f);
         readonly HashSet<EnemyHealth> enemies = new HashSet<EnemyHealth>();
-        GameObject door; SpriteRenderer doorVisual, gateGlow, shrineVisual, shrineGlow;
+        GameObject door; SpriteRenderer doorVisual, gateGlow, shrineVisual, shrineGlow, exitArrow;
         bool transitioning, shrineUsed, roomDamaged;
         void Awake() { Spawner = GetComponent<EnemySpawner>(); }
         public void CreateBackdrop() { BuildRoom(0); }
@@ -78,7 +78,12 @@ namespace DungeonEscape
             Vector2 p = GameManager.Instance.Player.transform.position;
             if (Cleared && p.x > 13 && Mathf.Abs(p.y) < 1.25f && Index < 5) EnterRoom(Index + 1);
 
-            if (ShrineAvailable && shrineGlow)
+            if (exitArrow && Cleared)
+            {
+                float offset = UIManager.Instance.ReducedMotion ? 0 : .15f * Mathf.Sin(Time.time * 4);
+                exitArrow.transform.localPosition = new Vector3(13.4f + offset, 0, 0);
+            }
+            if (ShrineAvailable && shrineGlow && !UIManager.Instance.ReducedMotion)
             {
                 shrineGlow.transform.Rotate(0, 0, 22f * Time.deltaTime);
                 float s = 3.1f + Mathf.Sin(Time.time * 3.5f) * .2f;
@@ -86,7 +91,7 @@ namespace DungeonEscape
             }
             if (ShrineAvailable && Vector2.Distance(p, ShrinePosition) < 2.1f)
             {
-                UIManager.Instance.SetPrompt("[E] CẦU NGUYỆN TẠI ĐÀI TẾ CỔ (NHẬN CHÚC PHÚC MIỄN PHÍ)");
+                UIManager.Instance.SetPrompt("[E] NHẬN CHÚC PHÚC TẠI ĐÀI TẾ");
                 if (Input.GetKeyDown(KeyCode.E)) ActivateShrine();
             }
         }
@@ -94,6 +99,7 @@ namespace DungeonEscape
         {
             if (!ShrineAvailable) return;
             shrineUsed = true;
+            shrineVisual.color = new Color(.45f, .54f, .65f);
             var p = GameManager.Instance.Player;
             var w = p.GetComponent<WeaponManager>();
             int roll = (Index + GameManager.Instance.Score.Kills) % 3;
@@ -109,6 +115,7 @@ namespace DungeonEscape
         }
         void OpenDoor()
         {
+            exitArrow = RoomArt.Ornament(this, "Open passage", 13.4f, 0, 1.6f, 1.6f, 7, 7, new Color(.4f, 1, .82f));
             door.GetComponent<Collider2D>().enabled = false;
             doorVisual.color = new Color(.25f, 1f, .78f, .35f);
             if (gateGlow) gateGlow.color = new Color(.2f, 1f, .8f, .45f);
@@ -131,7 +138,18 @@ namespace DungeonEscape
         {
             var go = new GameObject(name); go.transform.SetParent(Root);
             go.transform.position = position; go.transform.localScale = new Vector3(scale.x, scale.y, 1);
-            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = RuntimeSprite.Load(sprite); sr.sortingOrder = order;
+            var sr = go.AddComponent<SpriteRenderer>(); sr.sortingOrder = order;
+            if (sprite == "floor")
+            {
+                int hash = Mathf.Abs((int)position.x * 71 + (int)position.y * 37 + Index * 13) % 17;
+                sr.sprite = RoomArt.Tile(hash < 3 ? hash + 1 : 0);
+            }
+            else if (sprite == "wall")
+            {
+                sr.sprite = RoomArt.Tile(4);
+                sr.color = Color.Lerp(Color.white, RoomArt.Accent(Index), .22f);
+            }
+            else sr.sprite = DungeonAtlas.Get(name == "Ancient Shrine" ? "shrine" : sprite, sprite);
             if (layer != null)
             {
                 go.layer = LayerMask.NameToLayer(layer);
@@ -163,8 +181,6 @@ namespace DungeonEscape
             };
             Color cA = primaryPalette[Mathf.Clamp(index, 0, 5)];
             Color cB = altPalette[Mathf.Clamp(index, 0, 5)];
-            Color runnerTint = index == 5 ? new Color(.55f, .18f, .38f, .38f) : index == 3 ? new Color(.18f, .52f, .58f, .35f) : new Color(.35f, .42f, .58f, .24f);
-
             for (int x = -14; x <= 14; x++) for (int y = -8; y <= 8; y++)
             {
                 var tile = SpriteObject("Stone floor", "floor", new Vector2(x, y), Vector2.one, -30);
@@ -177,9 +193,7 @@ namespace DungeonEscape
                 tile.GetComponent<SpriteRenderer>().color = baseCol;
             }
 
-            // Decorative central carpet runner from West entrance to East gate
-            var runner = SpriteObject("Hallway runner", "floor", Vector2.zero, new Vector2(26, 2.4f), -25);
-            runner.GetComponent<SpriteRenderer>().color = runnerTint;
+            RoomArt.Decorate(this);
 
             for (int x = -15; x <= 15; x++)
             {
@@ -240,8 +254,9 @@ namespace DungeonEscape
                 box.AddComponent<Breakable>();
             }
             var chest = SpriteObject("Treasure chest", "chest", new Vector2(-10, 5), new Vector2(1.3f, 1.3f), 5);
-            chest.layer = LayerMask.NameToLayer("Interactable"); chest.AddComponent<Chest>();
+            chest.layer = LayerMask.NameToLayer("Interactable"); var treasure = chest.AddComponent<Chest>();
             var chestGlow = SpriteObject("Chest aura", "glow", new Vector2(-10, 5), new Vector2(2.6f, 2.6f), -6);
+            treasure.Aura = chestGlow;
             chestGlow.GetComponent<SpriteRenderer>().color = new Color(1f, .82f, .3f, .22f);
 
             SpriteObject("Ancient statue", "statue", new Vector2(11, 6.5f), new Vector2(1.5f, 1.5f), 5);

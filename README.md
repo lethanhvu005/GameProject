@@ -2,12 +2,23 @@
 
 Game hành động top-down cho Windows, gồm 6 phòng: ba phòng chiến đấu → cửa hàng → phòng chiến đấu cuối → Dungeon Guardian. Đồ họa pixel và âm thanh được tạo riêng cho project, không cần tải asset bên ngoài.
 
-## Chạy ngay
+## Chạy giao diện mới
 
-1. Chạy `Builds/Windows/DungeonEscape.exe`. Giữ nguyên thư mục `DungeonEscape_Data`, `MonoBleedingEdge` và các DLL cạnh file EXE.
-2. Hoặc trong **Unity Hub → Add → Add project from disk**, chọn chính thư mục `FinalProject` này (thư mục chứa `Assets`, `Packages`, `ProjectSettings`).
-3. Mở bằng **Unity 6000.5.9f1**, mở `Assets/Scenes/MainMenu.unity`, nhấn **Play**.
-4. Nhấn **ENTER THE DUNGEON**. Scene `Game.unity` cũng có thể chạy trực tiếp để thử gameplay.
+1. Trong **Unity Hub → Add → Add project from disk**, chọn thư mục chứa `Assets`, `Packages` và `ProjectSettings`.
+2. Dùng **Unity 6000.5.9f1**, mở `Assets/Scenes/MainMenu.unity` và nhấn **Play**.
+3. Chọn **BẮT ĐẦU PHIÊU LƯU**. Có thể mở trực tiếp `Game.unity` để thử chiến đấu.
+
+Bản EXE có sẵn trong `Builds/Windows` được tạo trước lần đổi giao diện này. Để chơi bản mới trên Windows, xem mục **Build lại** bên dưới.
+
+![Cổng hầm ngục](Assets/Resources/DungeonGate.png)
+
+## Giao diện và bản đồ
+
+- Trong **Cài đặt**, bật **Giảm rung & chớp sáng** để tắt rung camera, chớp đỏ toàn màn hình và giảm chuyển động trang trí.
+- Khi hết đạn, tâm ngắm báo nạp hoặc hết dự trữ. Khi nạp, thanh tiến độ xuất hiện ngay dưới tâm ngắm.
+- Màu cờ và thảm thay đổi theo phòng. Mũi tên xanh đánh dấu cổng đã mở. Hào quang rương tắt sau khi nhận đồ.
+- Nhân vật chính có hình trước, sau và bên, lật theo hướng ngắm. Quái dùng hình riêng từng loại, lật ngang theo hướng di chuyển. Chuyển động bước chạy, tấn công và ngã được xử lý trong `ActorVisual`.
+- Nếu thay `Assets/Resources/DungeonCast.png`, cập nhật các vùng ảnh trong `Assets/Scripts/UI/DungeonAtlas.cs` theo tọa độ tính từ góc trên trái.
 
 Project dùng Built-in Render Pipeline và Input Manager truyền thống. `Active Input Handling` đã cấu hình là `Input Manager (Old)`. Không cần Cinemachine, URP hoặc plugin AI. Phiên bản đã kiểm tra là Unity 6000.5.9f1; không khẳng định tương thích Unity 2022/2021 vì sử dụng API Unity 6 (`Rigidbody2D.linearVelocity`).
 
@@ -37,7 +48,7 @@ Tiêu diệt hết quái rồi đi qua cửa **bên phải**. Cửa chưa mở t
 - Khóa/mở cửa; score clear phòng +500; combo x1–x4 với thời hạn 5 giây; coin, bình máu +25, đạn +30, rương +300, thùng phá được.
 - Shop bán máu, đạn, vũ khí, damage +10%, speed +10%, max HP +20, fire rate +10%. Không trừ tiền khi mua lại súng đã có.
 - Tường, sàn, cột, đuốc có ánh sáng nhấp nháy, bụi, thùng/barrel, xương, tượng, xích, rương, vết máu, vũ khí gãy.
-- Animation sprite theo bốn hướng, bước chạy, idle, phản hồi bắn/tấn công, hit và death; muzzle flash, hit/death/coin particles, screen flash và camera shake.
+- Chuyển động nhân vật, bước chạy, idle, phản hồi bắn/tấn công, hit và death; muzzle flash, hit/death/coin particles, screen flash và camera shake.
 - Nhạc dungeon/Boss và 13 hiệu ứng âm thanh; volume lưu bằng PlayerPrefs.
 - High Score, Highest Room lưu giữa các lần chạy. Không lưu tiến độ giữa run.
 
@@ -80,4 +91,5 @@ Menu **Dungeon Escape → 1. Generate project assets and scenes** sẽ tạo l�
 
 ## Mã nguồn và quyền dùng
 
-Toàn bộ pixel art/âm thanh do `DungeonArt.cs` và `DungeonAudio.cs` tạo theo thuật toán, không dùng tài nguyên tải từ internet. Bạn có thể chỉnh sửa và dùng các mã nguồn/asset tự tạo này trong bài tập. Unity và các package giữ giấy phép riêng của nhà cung cấp.
+Nền menu `DungeonGate.png` và bộ hình `DungeonCast.png` được tạo bằng AI cho dự án. Logo, sàn, tường, cờ và thảm được vẽ bằng mã trong `GateLogo.cs` và `RoomArt.cs`. Các tài nguyên gốc do `DungeonArt.cs` và `DungeonAudio.cs` tạo. Unity và các package giữ giấy phép riêng của nhà cung cấp.
+

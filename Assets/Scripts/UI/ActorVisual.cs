@@ -13,8 +13,13 @@ namespace DungeonEscape
         {
             renderer2D = Body.GetComponent<SpriteRenderer>(); physicsBody = GetComponent<Rigidbody2D>();
             playerAim = GetComponent<PlayerAim>(); enemyHealth = GetComponent<EnemyHealth>(); boss = GetComponent<BossController>();
-            frames = new Sprite[8];
-            for (int i = 0; i < 8; i++) frames[i] = RuntimeSprite.Load(ArtName + "_" + i);
+            frames = new Sprite[4];
+            for (int i = 0; i < frames.Length; i++)
+            {
+                string key = ArtName;
+                if (ArtName == "hero" && i != 0) key = i == 1 ? "back" : "side";
+                frames[i] = DungeonAtlas.Get(key, ArtName + "_" + (i * 2));
+            }
 
             var glowGo = new GameObject("Ambient aura");
             glowGo.transform.SetParent(transform, false);
@@ -42,8 +47,8 @@ namespace DungeonEscape
             else if (move.sqrMagnitude > .01f) facing = move;
             int direction = Mathf.Abs(facing.x) > Mathf.Abs(facing.y) ? (facing.x > 0 ? 2 : 3) : (facing.y > 0 ? 1 : 0);
             bool moving = move.sqrMagnitude > .05f;
-            int step = moving ? (int)(Time.time * 10) % 2 : 0;
-            renderer2D.sprite = frames[direction * 2 + step];
+            renderer2D.sprite = frames[direction];
+            renderer2D.flipX = playerAim ? direction == 3 : facing.x < 0;
 
             Color targetColor = baseTint;
             if (boss && boss.PhaseTwo) targetColor = Color.Lerp(baseTint, new Color(1f, .55f, .85f), .5f + Mathf.Sin(Time.time * 8) * .3f);
@@ -52,8 +57,10 @@ namespace DungeonEscape
             float attackRatio = Time.time < attackEnd ? (attackEnd - Time.time) / .18f : 0;
             float sx = 1 + attackRatio * .22f + (moving ? Mathf.Sin(Time.time * 20) * .04f : 0);
             float sy = 1 - attackRatio * .12f + (moving ? -Mathf.Sin(Time.time * 20) * .04f : Mathf.Sin(Time.time * 3) * .025f);
+            if (ArtName == "bat") sy += Mathf.Sin(Time.time * 18) * .18f;
             Body.localScale = new Vector3(sx, sy, 1);
             float tilt = moving ? Mathf.Clamp(-move.x * 1.6f, -7f, 7f) : 0;
+            if (moving && ArtName != "bat") tilt += Mathf.Sin(Time.time * 10) * 4f;
             Body.localRotation = Quaternion.Euler(0, 0, tilt);
             Body.localPosition = Vector3.up * (moving ? Mathf.Abs(Mathf.Sin(Time.time * 10)) * .06f : Mathf.Sin(Time.time * 2.5f) * .02f);
 
@@ -68,6 +75,7 @@ namespace DungeonEscape
                 float pulse = 1 + Mathf.Sin(Time.time * 4) * .08f;
                 if (boss && boss.Telegraphing) aura.color = new Color(1, .15f, .2f, .55f);
                 else if (boss && boss.PhaseTwo) aura.color = new Color(1, .2f, .75f, .38f * pulse);
+                else if (boss) aura.color = new Color(.85f, .25f, .95f, .32f);
             }
 
             if (deadAt >= 0)
@@ -80,12 +88,14 @@ namespace DungeonEscape
         }
         void OnGUI()
         {
+            if (!GameManager.Instance || !GameManager.Instance.IsPlaying || !UIManager.Instance || UIManager.Instance.BlocksShooting) return;
             if (!enemyHealth || enemyHealth.Dead || enemyHealth.Kind == EnemyKind.Guardian) return;
             bool showBar = enemyHealth.Current < enemyHealth.MaxHealth || enemyHealth.IsElite;
             if (!showBar) return;
             Vector3 p = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * (enemyHealth.IsElite ? 1.05f : .85f));
             if (p.z <= 0) return;
-            float w = enemyHealth.IsElite ? 54 : 44, h = enemyHealth.IsElite ? 6 : 5;
+            float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+            float w = (enemyHealth.IsElite ? 54 : 44) * scale, h = (enemyHealth.IsElite ? 6 : 5) * scale;
             float x = p.x - w * .5f, y = Screen.height - p.y;
             GUI.color = new Color(.06f, .05f, .1f, .92f);
             GUI.DrawTexture(new Rect(x - 1, y - 1, w + 2, h + 2), Texture2D.whiteTexture);

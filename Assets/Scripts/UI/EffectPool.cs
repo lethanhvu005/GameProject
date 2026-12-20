@@ -22,6 +22,7 @@ namespace DungeonEscape
                 effect.visual = go.AddComponent<SpriteRenderer>();
             }
             effect.visual.sprite = RuntimeSprite.Load(spriteName);
+            effect.visual.flipX = false;
             effect.visual.sortingOrder = order;
             effect.transform.rotation = Quaternion.identity;
             effect.spin = 0;
@@ -65,11 +66,12 @@ namespace DungeonEscape
             effect.gameObject.SetActive(true);
         }
 
-        public static void Ghost(Sprite sprite, Vector2 position, Vector3 scale, Color color, float duration = .22f)
+        public static void Ghost(Sprite sprite, Vector2 position, Vector3 scale, Color color, float duration = .22f, bool flipX = false)
         {
             if (!sprite) return;
             var effect = Acquire("spark", 14);
             effect.visual.sprite = sprite;
+            effect.visual.flipX = flipX;
             effect.mode = Mode.Ghost;
             effect.transform.position = position;
             effect.startScale = scale.x;

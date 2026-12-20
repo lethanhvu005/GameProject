@@ -3,6 +3,7 @@ namespace DungeonEscape
 {
     public sealed class Chest : MonoBehaviour
     {
+        public GameObject Aura;
         public bool Opened { get; private set; }
         void Update()
         {
@@ -18,7 +19,8 @@ namespace DungeonEscape
             game.Score.AddPoints(300); game.Score.AddCoins(15); weapons.AddAmmo(30); game.Player.Heal(15);
             if (game.Rooms.Index == 1) weapons.Unlock(1);
             if (game.Rooms.Index == 4) weapons.Unlock(2);
-            GetComponent<SpriteRenderer>().sprite = RuntimeSprite.Load("chest_open");
+            GetComponent<SpriteRenderer>().sprite = DungeonAtlas.Get("chest_open", "chest_open");
+            if (Aura) Aura.SetActive(false);
             EffectPool.Shockwave(transform.position, new Color(1f, .86f, .32f, .9f), 3.4f, .35f);
             EffectPool.Burst(transform.position, Color.yellow, 24); AudioManager.Instance.Play("chest");
             CameraFollow.Shake(.15f);

@@ -16,7 +16,8 @@ namespace DungeonEscape
         }
         void Update()
         {
-            float n = Mathf.PerlinNoise(seed, Time.time * 6.5f);
+            bool steady = UIManager.Instance && UIManager.Instance.ReducedMotion;
+            float n = steady ? .5f : Mathf.PerlinNoise(seed, Time.time * 6.5f);
             float flicker = .16f + n * .14f;
             glow.color = new Color(1, .5f, .14f, flicker);
             glow.transform.localScale = Vector3.one * (4.2f + n * .8f);
@@ -25,7 +26,7 @@ namespace DungeonEscape
                 core.color = new Color(1f, .88f, .35f, .35f + n * .25f);
                 core.transform.localScale = Vector3.one * (1.3f + n * .45f);
             }
-            if (Time.time > nextDust)
+            if (!steady && Time.time > nextDust)
             {
                 nextDust = Time.time + .45f;
                 EffectPool.Burst((Vector2)transform.position + Vector2.up * .2f + Random.insideUnitCircle * .35f, new Color(1f, .72f, .25f, .65f), 1);
