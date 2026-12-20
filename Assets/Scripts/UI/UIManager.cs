@@ -13,17 +13,18 @@ namespace DungeonEscape
             public int Size;
         }
         public static UIManager Instance { get; private set; }
-        readonly Color ink = new Color(.038f, .05f, .078f, .96f),
-            panelInner = new Color(.07f, .09f, .14f, .95f),
+        readonly Color ink = new Color(.035f, .048f, .075f, .86f),
+            panelInner = new Color(.065f, .085f, .135f, .82f),
             gold = new Color(.95f, .76f, .38f),
             brightGold = new Color(1f, .88f, .55f),
-            muted = new Color(.62f, .69f, .78f),
+            muted = new Color(.65f, .72f, .82f),
             teal = new Color(.28f, .92f, .86f),
             crimson = new Color(.92f, .28f, .42f);
         GUIStyle small, normal, title, heading, button, centered, smallCentered, popupStyle;
         string toast = "", prompt = ""; float toastUntil, promptUntil, flashUntil;
         bool howTo, settings; ShopManager shop;
         readonly List<FloatingText> popups = new List<FloatingText>();
+        static readonly string[] WeaponNamesVi = { "SÚNG LỤC", "TIỂU LIÊN", "HOA CẢI" };
         public bool BlocksShooting => settings || howTo || (shop && shop.IsOpen);
         public bool CloseOverlay()
         {
@@ -32,7 +33,7 @@ namespace DungeonEscape
             return false;
         }
         void Awake() { Instance = this; shop = GetComponent<ShopManager>(); }
-        public void Notify(string text) { toast = text; toastUntil = Time.unscaledTime + 3.2f; }
+        public void Notify(string text) { toast = text; toastUntil = Time.unscaledTime + 2.5f; }
         public void SetPrompt(string text) { prompt = text; promptUntil = Time.unscaledTime + .12f; }
         public void Flash() { flashUntil = Time.unscaledTime + .25f; }
         public void Popup(Vector2 world, string text, Color color, int size = 15)
@@ -51,14 +52,14 @@ namespace DungeonEscape
         void Styles()
         {
             if (normal != null) return;
-            normal = new GUIStyle(GUI.skin.label) { fontSize = 19, fontStyle = FontStyle.Normal };
-            small = new GUIStyle(normal) { fontSize = 13, fontStyle = FontStyle.Bold };
-            heading = new GUIStyle(normal) { fontSize = 26, fontStyle = FontStyle.Bold };
-            title = new GUIStyle(normal) { fontSize = 56, fontStyle = FontStyle.Bold };
-            centered = new GUIStyle(normal) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            normal = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Normal };
+            small = new GUIStyle(normal) { fontSize = 12, fontStyle = FontStyle.Bold };
+            heading = new GUIStyle(normal) { fontSize = 22, fontStyle = FontStyle.Bold };
+            title = new GUIStyle(normal) { fontSize = 52, fontStyle = FontStyle.Bold };
+            centered = new GUIStyle(normal) { fontSize = 16, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             smallCentered = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter };
             popupStyle = new GUIStyle(normal) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            button = new GUIStyle(GUI.skin.button) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            button = new GUIStyle(GUI.skin.button) { fontSize = 16, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             button.normal.background = Texture2D.whiteTexture; button.hover.background = Texture2D.whiteTexture; button.active.background = Texture2D.whiteTexture;
             button.normal.textColor = new Color(.05f, .07f, .11f); button.hover.textColor = Color.black; button.active.textColor = Color.black;
         }
@@ -73,15 +74,15 @@ namespace DungeonEscape
         void Text(Rect r, string text, GUIStyle style, Color color)
         {
             GUI.color = new Color(0, 0, 0, color.a * .75f);
-            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, style);
+            GUI.Label(new Rect(r.x + 1.2f, r.y + 1.2f, r.width, r.height), text, style);
             GUI.color = color;
             GUI.Label(r, text, style);
             GUI.color = Color.white;
         }
         bool Button(float x, float y, float w, string label, Color? accent = null)
         {
-            Rect r = new Rect(x, y, w, 43);
-            Fill(new Rect(x + 2, y + 3, w, 43), new Color(0, 0, 0, .55f));
+            Rect r = new Rect(x, y, w, 42);
+            Fill(new Rect(x + 2, y + 3, w, 42), new Color(0, 0, 0, .5f));
             GUI.backgroundColor = accent ?? gold;
             bool hit = GUI.Button(r, label, button);
             GUI.backgroundColor = Color.white;
@@ -91,13 +92,11 @@ namespace DungeonEscape
         void Panel(Rect r, Color? accent = null)
         {
             Color frame = accent ?? gold;
-            Fill(new Rect(r.x + 4, r.y + 5, r.width, r.height), new Color(0, 0, 0, .5f));
+            Fill(new Rect(r.x + 3, r.y + 4, r.width, r.height), new Color(0, 0, 0, .42f));
             Fill(r, ink);
-            Fill(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), panelInner);
-            OutlineBox(r, new Color(frame.r, frame.g, frame.b, .45f), 1);
-            Fill(new Rect(r.x, r.y, r.width, 3), frame);
-            Fill(new Rect(r.x + 4, r.y + 4, 8, 2), frame);
-            Fill(new Rect(r.xMax - 12, r.y + 4, 8, 2), frame);
+            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), panelInner);
+            OutlineBox(r, new Color(frame.r, frame.g, frame.b, .42f), 1);
+            Fill(new Rect(r.x, r.y, r.width, 2), frame);
         }
         void OnGUI()
         {
@@ -107,7 +106,7 @@ namespace DungeonEscape
             var game = GameManager.Instance;
             if (game.State == RunState.Menu) { DrawMain(); return; }
             if (!game.Player) return;
-            DrawVignette();
+            DrawLowHealthPulse();
             DrawHUD();
             if (game.State == RunState.Playing && shop.IsOpen) DrawShop();
             if (game.State == RunState.Paused) DrawPause();
@@ -138,73 +137,74 @@ namespace DungeonEscape
                 if (screen.z <= 0) continue;
                 popupStyle.fontSize = p.Size;
                 Color c = p.Color; c.a = 1f - t * t;
-                Rect r = new Rect(screen.x - 70, Screen.height - screen.y - 15, 140, 30);
+                Rect r = new Rect(screen.x - 85, Screen.height - screen.y - 15, 170, 30);
                 Text(r, p.Text, popupStyle, c);
             }
         }
-        void DrawVignette()
+        void DrawLowHealthPulse()
         {
-            Fill(new Rect(0, 0, 1280, 26), new Color(.01f, .015f, .03f, .45f));
-            Fill(new Rect(0, 694, 1280, 26), new Color(.01f, .015f, .03f, .45f));
             var p = GameManager.Instance.Player;
             if (p && p.Current <= p.Maximum * .3f)
             {
-                float pulse = (.5f + Mathf.Sin(Time.unscaledTime * 6) * .5f) * .18f;
-                Fill(new Rect(0, 0, 1280, 18), new Color(1, .1f, .2f, pulse));
-                Fill(new Rect(0, 702, 1280, 18), new Color(1, .1f, .2f, pulse));
-                Fill(new Rect(0, 0, 18, 720), new Color(1, .1f, .2f, pulse));
-                Fill(new Rect(1262, 0, 18, 720), new Color(1, .1f, .2f, pulse));
+                float pulse = (.5f + Mathf.Sin(Time.unscaledTime * 6) * .5f) * .16f;
+                Fill(new Rect(0, 0, 1280, 14), new Color(1, .1f, .2f, pulse));
+                Fill(new Rect(0, 706, 1280, 14), new Color(1, .1f, .2f, pulse));
+                Fill(new Rect(0, 0, 14, 720), new Color(1, .1f, .2f, pulse));
+                Fill(new Rect(1266, 0, 14, 720), new Color(1, .1f, .2f, pulse));
             }
         }
         void DrawMain()
         {
             Fill(new Rect(0, 0, 1280, 720), new Color(.015f, .022f, .042f, .72f));
             Panel(new Rect(85, 58, 590, 604));
-            Text(new Rect(125, 88, 510, 28), "⚔  TACTICAL TOP-DOWN DUNGEON ACTION  ⚔", small, gold);
-            Text(new Rect(122, 128, 540, 80), "DUNGEON", title, Color.white);
-            Text(new Rect(122, 190, 540, 80), "ESCAPE", title, gold);
-            Fill(new Rect(125, 275, 480, 2), new Color(gold.r, gold.g, gold.b, .35f));
-            Text(new Rect(125, 290, 510, 68), "Six chambers. Deadly elite wardens. One immortal Guardian.\nMaster the Dash-Strike, chain Bloodlust combos & reclaim the light.", normal, muted);
+            Text(new Rect(125, 86, 510, 28), "⚔  GAME HÀNH ĐỘNG BẮN SÚNG HẦM NGỤC 2D  ⚔", small, gold);
+            Text(new Rect(122, 124, 540, 80), "DUNGEON", title, Color.white);
+            Text(new Rect(122, 184, 540, 80), "ESCAPE", title, gold);
+            Fill(new Rect(125, 268, 480, 2), new Color(gold.r, gold.g, gold.b, .35f));
+            Text(new Rect(125, 282, 510, 68), "Sáu tầng hầm ngục. Những thủ lĩnh Tinh Anh hung hãn.\nLàm chủ kỹ năng Lướt Kích, tích chuỗi Huyết Chiến & tìm đường sống!", normal, muted);
             if (!howTo && !settings)
             {
-                if (Button(125, 378, 300, "▶   ENTER THE DUNGEON")) GameManager.Instance.Play();
-                if (Button(125, 434, 300, "TACTICAL COMPENDIUM")) howTo = true;
-                if (Button(125, 490, 300, "AUDIO & SETTINGS")) settings = true;
-                if (Button(125, 546, 300, "EXIT TO DESKTOP")) Quit();
+                if (Button(125, 368, 320, "▶   BẮT ĐẦU PHIÊU LƯU")) GameManager.Instance.Play();
+                if (Button(125, 422, 320, "HƯỚNG DẪN & LUẬT CHƠI")) howTo = true;
+                if (Button(125, 476, 320, "ÂM THANH & HÌNH ẢNH")) settings = true;
+                if (Button(125, 530, 320, "TOÀN MÀN HÌNH (F11)", teal)) PauseManager.ToggleFullscreen();
+                if (Button(125, 584, 320, "THOÁT GAME")) Quit();
             }
 
-            Panel(new Rect(720, 110, 475, 235));
-            Text(new Rect(755, 134, 400, 36), "HALL OF LEGENDS", heading, gold);
-            Fill(new Rect(755, 174, 405, 1), new Color(1, 1, 1, .12f));
-            Text(new Rect(755, 192, 410, 40), "HIGH SCORE          " + SaveManager.HighScore.ToString("N0"), normal, Color.white);
-            Text(new Rect(755, 234, 410, 40), "DEEPEST CHAMBER     " + SaveManager.HighestRoom + " / 6", normal, teal);
-            Text(new Rect(755, 282, 410, 30), SaveManager.HighestRoom >= 6 ? "★ DUNGEON CONQUEROR ★" : "Status: Expedition in Progress", small, gold);
+            Panel(new Rect(720, 95, 475, 240));
+            Text(new Rect(755, 118, 400, 36), "BẢNG VÀNG THÀNH TÍCH", heading, gold);
+            Fill(new Rect(755, 158, 405, 1), new Color(1, 1, 1, .12f));
+            Text(new Rect(755, 176, 410, 36), "ĐIỂM CAO NHẤT        " + SaveManager.HighScore.ToString("N0"), normal, Color.white);
+            Text(new Rect(755, 216, 410, 36), "PHÒNG SÂU NHẤT       " + SaveManager.HighestRoom + " / 6", normal, teal);
+            Text(new Rect(755, 264, 410, 28), SaveManager.HighestRoom >= 6 ? "★ CHIẾN THẦN CHINH PHỤC HẦM NGỤC ★" : "Trạng thái: Đang trên hành trình khám phá", small, gold);
+            Text(new Rect(755, 294, 410, 24), "Mẹo: Nhấn phím [F11] bất kỳ lúc nào để bật/tắt Full màn hình", small, muted);
 
-            Panel(new Rect(720, 375, 475, 235), teal);
-            Text(new Rect(755, 398, 410, 34), "COMBAT DOCTRINE", heading, teal);
-            Text(new Rect(755, 442, 415, 150),
-                "• SHADOW STEP: Dash [SPACE] empowers your next shot (+50% CRIT).\n" +
-                "• BLOODLUST: Maintain Combo x3+ to leech +2 HP per kill.\n" +
-                "• ANCIENT SHRINES: Activate [E] in combat rooms for free blessings.\n" +
-                "• FLAWLESS CLEAR: Clear a room unscathed for +250 pts & +5 Gold.", small, Color.white);
+            Panel(new Rect(720, 360, 475, 255), teal);
+            Text(new Rect(755, 382, 410, 34), "CƠ CHẾ CHIẾN ĐẤU ĐẶC BIỆT", heading, teal);
+            Text(new Rect(755, 424, 415, 175),
+                "• LƯỚT KÍCH (DASH): Nhấn [SPACE] giúp bất tử tạm thời & cường hóa phát bắn kế tiếp (+50% Sát thương Chí Mạng).\n" +
+                "• HUYẾT CHIẾN: Đạt chuỗi hạ gục Combo x3 trở lên sẽ hút +2 Máu mỗi khi tiêu diệt quái.\n" +
+                "• ĐÀI TẾ CỔ: Nhấn [E] tại tượng thờ để nhận chúc phúc miễn phí.\n" +
+                "• HOÀN HẢO: Dọn phòng không mất máu thưởng +250 Điểm & +5 Vàng.", small, Color.white);
 
             if (howTo)
             {
-                Panel(new Rect(280, 85, 720, 550));
-                Text(new Rect(320, 112, 640, 45), "TACTICAL COMPENDIUM & CONTROLS", heading, gold);
-                Text(new Rect(320, 172, 640, 360),
-                    "WASD / Arrow Keys       Move in 8 directions\n" +
-                    "Mouse / Left Click      Aim & Fire current weapon\n" +
-                    "R                       Reload magazine from reserve ammo\n" +
-                    "SPACE                   Shadow-Step Dash (Invulnerable + Next Shot 1.5x CRIT)\n" +
-                    "E                       Open Chest / Activate Shrine / Trade with Merchant\n" +
-                    "1 / 2 / 3               Switch between Pistol, SMG, and Shotgun\n" +
-                    "ESC                     Pause / Close active window\n\n" +
-                    "DUNGEON RULES:\n" +
-                    "• Golden Elite enemies have +60% HP but drop extra Gold, Potions & Ammo.\n" +
-                    "• Chain kills within 5s to build Combo up to x4 and trigger Bloodlust healing.\n" +
-                    "• Clear all hostiles without taking damage for a Flawless Chamber bonus!", normal, Color.white);
-                if (Button(320, 558, 640, "RETURN TO MENU")) howTo = false;
+                Panel(new Rect(250, 75, 780, 570));
+                Text(new Rect(290, 102, 700, 40), "HƯỚNG DẪN ĐIỀU KHIỂN & LUẬT CHƠI", heading, gold);
+                Text(new Rect(290, 158, 700, 395),
+                    "WASD / Phím mũi tên     Di chuyển nhân vật 8 hướng\n" +
+                    "Chuột / Chuột trái      Ngắm bắn & Khai hỏa vũ khí\n" +
+                    "Phím R                  Nạp đạn từ băng đạn dự trữ\n" +
+                    "Phím SPACE              Lướt né đòn (Miễn sát thương + Bắn phát tiếp theo x1.5 Chí mạng)\n" +
+                    "Phím E                  Mở Rương báu / Cầu nguyện Đài Tế / Mua đồ tại Thương Nhân\n" +
+                    "Phím 1 / 2 / 3          Đổi nhanh giữa Súng Lục, Tiểu Liên (SMG) và Hoa Cải (Shotgun)\n" +
+                    "Phím F11                Bật / Tắt chế độ Toàn màn hình (Fullscreen)\n" +
+                    "Phím ESC                Tạm dừng trò chơi / Đóng bảng cửa sổ\n\n" +
+                    "LUẬT CHƠI HẦM NGỤC:\n" +
+                    "• Quái vật Tinh Anh (viền vàng) có +60% Máu nhưng rơi gấp đôi Điểm, nhiều Vàng, Đạn & Bình máu.\n" +
+                    "• Hạ quái liên tiếp trong 5 giây để tăng Combo lên x4 và kích hoạt Hút Máu Huyết Chiến.\n" +
+                    "• Dọn sạch quái trong phòng mà không bị trúng đòn để nhận thưởng Hoàn Hảo!", normal, Color.white);
+                if (Button(290, 570, 700, "QUAY LẠI MENU CHÍNH")) howTo = false;
             }
             if (settings) DrawSettings();
         }
@@ -213,157 +213,161 @@ namespace DungeonEscape
             var g = GameManager.Instance; var p = g.Player; var w = p.GetComponent<WeaponManager>(); var s = g.Score;
             var dash = p.GetComponent<PlayerDash>();
 
-            // Top-Left: Player Status & Vitality
-            Panel(new Rect(20, 18, 320, 108));
-            Text(new Rect(36, 28, 290, 28), "VANGUARD", small, gold);
-            Text(new Rect(135, 26, 190, 28), p.Current + " / " + p.Maximum + " HP", normal, Color.white);
-            Fill(new Rect(36, 58, 288, 16), new Color(.16f, .1f, .18f));
+            // Góc Trên-Trái: Thanh Máu & Chỉ số gọn gàng trên dải viền ngoài tường Bắc
+            Panel(new Rect(14, 8, 290, 52));
+            Text(new Rect(24, 12, 145, 22), "CHIẾN BINH", small, gold);
+            Text(new Rect(120, 11, 175, 22), p.Current + " / " + p.Maximum + " MÁU", small, Color.white);
+            Fill(new Rect(24, 31, 270, 10), new Color(.16f, .1f, .18f));
             float hpRatio = Mathf.Clamp01((float)p.Current / p.Maximum);
-            Fill(new Rect(36, 58, 288f * hpRatio, 16), crimson);
-            Fill(new Rect(36, 58, 288f * hpRatio, 4), new Color(1f, .55f, .65f, .6f));
-            OutlineBox(new Rect(36, 58, 288, 16), new Color(1, 1, 1, .2f));
-            string statsLine = "DMG " + Mathf.RoundToInt(w.DamageMultiplier * 100) + "%   •   ROF " + Mathf.RoundToInt(w.FireRateMultiplier * 100) + "%   •   SPD " + p.GetComponent<PlayerMovement>().Speed.ToString("0.0");
-            Text(new Rect(36, 84, 290, 24), statsLine, small, muted);
+            Fill(new Rect(24, 31, 270f * hpRatio, 10), crimson);
+            OutlineBox(new Rect(24, 31, 270, 10), new Color(1, 1, 1, .2f));
+            string statsLine = "ST " + Mathf.RoundToInt(w.DamageMultiplier * 100) + "%  •  Tốc bắn " + Mathf.RoundToInt(w.FireRateMultiplier * 100) + "%  •  Tốc chạy " + p.GetComponent<PlayerMovement>().Speed.ToString("0.0");
+            Text(new Rect(24, 42, 275, 18), statsLine, small, muted);
 
-            // Top-Center: Chamber Progress Stepper & Objective
-            Panel(new Rect(365, 18, 550, 108));
-            Text(new Rect(380, 25, 520, 24), "CHAMBER " + (g.Rooms.Index + 1) + " / 6   —   " + RoomManager.Titles[g.Rooms.Index], smallCentered, gold);
+            // Chính Giữa-Trên: Tiến trình 6 Phòng mỏng gọn
+            Panel(new Rect(390, 8, 500, 52));
+            Text(new Rect(400, 11, 480, 20), "PHÒNG " + (g.Rooms.Index + 1) + "/6 — " + RoomManager.Titles[g.Rooms.Index], smallCentered, gold);
             for (int i = 0; i < 6; i++)
             {
-                float bx = 430 + i * 72, by = 54;
-                Rect node = new Rect(bx, by, 56, 16);
+                float bx = 434 + i * 70, by = 30;
+                Rect node = new Rect(bx, by, 56, 12);
                 Color nodeCol = i < g.Rooms.Index ? teal : (i == g.Rooms.Index ? gold : new Color(.18f, .22f, .3f));
                 Fill(node, nodeCol);
-                OutlineBox(node, Color.white, 1);
-                string tag = i == 3 ? "SHOP" : (i == 5 ? "BOSS" : "RM " + (i + 1));
-                Text(new Rect(bx, by - 1, 56, 18), tag, smallCentered, i <= g.Rooms.Index ? Color.black : muted);
-                if (i < 5) Fill(new Rect(bx + 56, by + 7, 16, 2), i < g.Rooms.Index ? teal : new Color(.25f, .3f, .4f));
+                OutlineBox(node, new Color(1, 1, 1, .4f), 1);
+                string tag = i == 3 ? "SHOP" : (i == 5 ? "BOSS" : "P." + (i + 1));
+                Text(new Rect(bx, by - 3, 56, 16), tag, smallCentered, i <= g.Rooms.Index ? Color.black : muted);
+                if (i < 5) Fill(new Rect(bx + 56, by + 5, 14, 2), i < g.Rooms.Index ? teal : new Color(.25f, .3f, .4f));
             }
             string statusText = g.Rooms.Cleared
-                ? (g.Rooms.IsShop ? "SANCTUARY OPEN  •  TRADE [E] OR EXIT EAST →" : "EASTERN GATE UNLOCKED  •  PROCEED →")
-                : "HOSTILES REMAINING: " + g.Rooms.EnemiesRemaining + (g.Rooms.ShrineAvailable ? "   •   SHRINE READY [E]" : "");
-            Text(new Rect(380, 82, 520, 28), statusText, smallCentered, g.Rooms.Cleared ? teal : Color.white);
+                ? (g.Rooms.IsShop ? "KHU AN TOÀN • MUA ĐỒ [E] HOẶC QUA CỔNG ĐÔNG →" : "CỔNG ĐÔNG ĐÃ MỞ • TIẾP TỤC →")
+                : "QUÁI CÒN LẠI: " + g.Rooms.EnemiesRemaining + (g.Rooms.ShrineAvailable ? "  •  ĐÀI TẾ [E]" : "");
+            Text(new Rect(400, 42, 480, 18), statusText, smallCentered, g.Rooms.Cleared ? teal : Color.white);
 
-            // Top-Right: Score, Gold & Combo Meter
-            Panel(new Rect(940, 18, 320, 108));
-            Text(new Rect(958, 26, 285, 30), "SCORE   " + s.Points.ToString("N0"), normal, Color.white);
-            Text(new Rect(958, 56, 160, 28), "GOLD   " + s.Coins, normal, gold);
+            // Góc Trên-Phải: Điểm số, Vàng, Combo & Phím tắt F11
+            Panel(new Rect(976, 8, 290, 52));
+            Text(new Rect(988, 11, 175, 22), "ĐIỂM: " + s.Points.ToString("N0"), small, Color.white);
+            Text(new Rect(1155, 11, 105, 22), "[F11] Full MH", small, muted);
+            Text(new Rect(988, 28, 130, 22), "VÀNG: " + s.Coins, small, gold);
             Color comboCol = s.Combo >= 3 ? new Color(1f, .45f, .35f) : (s.Combo > 1 ? brightGold : muted);
-            Text(new Rect(1105, 56, 145, 28), s.Combo >= 3 ? "BLOODLUST x" + s.Combo : "COMBO x" + s.Combo, small, comboCol);
-            Fill(new Rect(958, 92, 284, 8), new Color(.14f, .16f, .22f));
+            Text(new Rect(1110, 28, 150, 22), s.Combo >= 3 ? "HUYẾT CHIẾN x" + s.Combo : "COMBO x" + s.Combo, small, comboCol);
+            Fill(new Rect(988, 48, 266, 5), new Color(.14f, .16f, .22f));
             if (s.ComboTimer > 0)
-                Fill(new Rect(958, 92, 284f * s.ComboTimer, 8), s.Combo >= 3 ? crimson : gold);
+                Fill(new Rect(988, 48, 266f * s.ComboTimer, 5), s.Combo >= 3 ? crimson : gold);
 
-            // Bottom-Left: Weapon Deck & Ammunition
-            Panel(new Rect(20, 594, 395, 106));
+            // Góc Dưới-Trái: Kho Vũ Khí & Đạn (Nằm gọn dưới tường Nam, không đè lên map)
+            Panel(new Rect(14, 658, 390, 54));
             for (int i = 0; i < 3; i++)
             {
                 bool owned = w.Has(i);
                 bool active = w.Index == i;
-                Rect slot = new Rect(36 + i * 118, 606, 110, 24);
+                Rect slot = new Rect(24 + i * 112, 663, 106, 17);
                 Fill(slot, active ? gold : (owned ? new Color(.16f, .22f, .32f) : new Color(.08f, .1f, .15f)));
                 OutlineBox(slot, active ? brightGold : new Color(1, 1, 1, .15f));
-                string wName = "[" + (i + 1) + "] " + w.Weapons[i].Title.ToUpper();
-                Text(slot, owned ? wName : "[" + (i + 1) + "] LOCKED", smallCentered, active ? Color.black : (owned ? Color.white : muted));
+                string wName = "[" + (i + 1) + "] " + WeaponNamesVi[i];
+                Text(new Rect(slot.x, slot.y - 1, slot.width, 18), owned ? wName : "[" + (i + 1) + "] KHÓA", smallCentered, active ? Color.black : (owned ? Color.white : muted));
             }
-            Text(new Rect(36, 636, 260, 34), w.Current.Title.ToUpper() + "   " + w.Ammo + " / " + w.Reserve, heading, Color.white);
+            Text(new Rect(24, 682, 235, 26), WeaponNamesVi[w.Index] + "  " + w.Ammo + " / " + w.Reserve, normal, Color.white);
+            Text(new Rect(245, 684, 155, 22), w.Reloading ? "ĐANG NẠP " + Mathf.RoundToInt(w.ReloadProgress * 100) + "%" : (w.Ammo == 0 ? "[R] NẠP ĐẠN NGAY!" : "[R] Nạp đạn"), small, w.Ammo == 0 ? gold : muted);
             float magRatio = w.Reloading ? w.ReloadProgress : Mathf.Clamp01((float)w.Ammo / w.Current.Magazine);
-            Fill(new Rect(36, 676, 360, 10), new Color(.14f, .18f, .24f));
-            Fill(new Rect(36, 676, 360f * magRatio, 10), w.Reloading ? gold : teal);
-            Text(new Rect(250, 642, 150, 26), w.Reloading ? "RELOADING " + Mathf.RoundToInt(w.ReloadProgress * 100) + "%" : (w.Ammo == 0 ? "[R] RELOAD!" : "[R] RELOAD"), small, w.Ammo == 0 ? gold : muted);
+            Fill(new Rect(24, 704, 368, 4), new Color(.14f, .18f, .24f));
+            Fill(new Rect(24, 704, 368f * magRatio, 4), w.Reloading ? gold : teal);
 
-            // Bottom-Right: Shadow-Step Dash & Empower Status
-            Panel(new Rect(960, 608, 300, 92), dash.EmpoweredShot ? brightGold : teal);
+            // Góc Dưới-Phải: Kỹ năng Lướt (Dash) & Cường hóa Chí mạng
+            Panel(new Rect(976, 658, 290, 54), dash.EmpoweredShot ? brightGold : teal);
             float ready = dash.Ready;
-            string dashLabel = dash.EmpoweredShot ? "★ CRIT SHOT ARMED (1.5x) ★" : (ready >= 1 ? "[SPACE] SHADOW DASH READY" : "DASH RECHARGING...");
-            Text(new Rect(978, 620, 265, 26), dashLabel, small, dash.EmpoweredShot ? brightGold : teal);
-            Fill(new Rect(978, 654, 264, 12), new Color(.12f, .18f, .22f));
-            Fill(new Rect(978, 654, 264 * ready, 12), dash.EmpoweredShot ? brightGold : teal);
-            Text(new Rect(978, 672, 265, 20), "Dodge damage & empower next shot", small, muted);
+            string dashLabel = dash.EmpoweredShot ? "★ ĐẠN CHÍ MẠNG SẴN SÀNG (x1.5) ★" : (ready >= 1 ? "[SPACE] LƯỚT NÉ ĐÒN SẴN SÀNG" : "ĐANG HỒI LƯỚT...");
+            Text(new Rect(988, 663, 268, 20), dashLabel, small, dash.EmpoweredShot ? brightGold : teal);
+            Fill(new Rect(988, 684, 266, 8), new Color(.12f, .18f, .22f));
+            Fill(new Rect(988, 684, 266 * ready, 8), dash.EmpoweredShot ? brightGold : teal);
+            Text(new Rect(988, 694, 268, 18), "Né sát thương & cường hóa phát bắn", small, muted);
 
-            // Center Toast Banner
+            // Gợi ý tương tác [E] nằm gọn ở giữa mép dưới màn hình
+            if (Time.unscaledTime < promptUntil)
+            {
+                Panel(new Rect(425, 664, 430, 44), gold);
+                Text(new Rect(435, 673, 410, 26), prompt, centered, brightGold);
+            }
+
+            // Thông báo sự kiện (Toast) nhỏ gọn, mờ dần nhanh để không che khuất tầm nhìn
             if (Time.unscaledTime < toastUntil)
             {
                 float remain = toastUntil - Time.unscaledTime;
-                float alpha = Mathf.Clamp01(Mathf.Min(remain * 2f, 1f));
-                Panel(new Rect(330, 138, 620, 66), new Color(gold.r, gold.g, gold.b, alpha));
-                Text(new Rect(345, 144, 590, 54), toast, centered, new Color(brightGold.r, brightGold.g, brightGold.b, alpha));
-            }
-            if (Time.unscaledTime < promptUntil)
-            {
-                Panel(new Rect(390, 636, 500, 50), gold);
-                Text(new Rect(400, 641, 480, 40), prompt, centered, brightGold);
+                float alpha = Mathf.Clamp01(Mathf.Min(remain * 2.2f, 1f));
+                Panel(new Rect(390, 64, 500, 44), new Color(gold.r, gold.g, gold.b, alpha * .7f));
+                Text(new Rect(400, 67, 480, 38), toast, smallCentered, new Color(brightGold.r, brightGold.g, brightGold.b, alpha));
             }
 
-            // Boss Health Bar
+            // Thanh máu Boss (Nằm gọn ở giữa mép dưới khi vào phòng Boss)
             var boss = g.Rooms.Boss;
             if (boss && !boss.Dead)
             {
                 var bc = boss.GetComponent<BossController>();
-                Panel(new Rect(350, 535, 580, 68), crimson);
-                string phaseTag = bc && bc.PhaseTwo ? "DUNGEON GUARDIAN  •  PHASE II (ENRAGED)" : "DUNGEON GUARDIAN  •  ANCIENT WARDEN";
-                Text(new Rect(370, 542, 540, 26), phaseTag + "    " + boss.Current + " / " + boss.MaxHealth, smallCentered, bc && bc.PhaseTwo ? brightGold : Color.white);
-                Fill(new Rect(370, 574, 540, 14), new Color(.18f, .08f, .18f));
-                Fill(new Rect(370, 574, 540f * boss.Current / boss.MaxHealth, 14), bc && bc.PhaseTwo ? new Color(1f, .25f, .55f) : new Color(.82f, .22f, .72f));
-                OutlineBox(new Rect(370, 574, 540, 14), new Color(1, 1, 1, .25f));
+                Panel(new Rect(415, 658, 450, 54), crimson);
+                string phaseTag = bc && bc.PhaseTwo ? "HỘ VỆ HẦM NGỤC • CUỒNG NỘ (GIAI ĐOẠN II)" : "BOSS: HỘ VỆ HẦM NGỤC";
+                Text(new Rect(425, 663, 430, 20), phaseTag + "   " + boss.Current + " / " + boss.MaxHealth, smallCentered, bc && bc.PhaseTwo ? brightGold : Color.white);
+                Fill(new Rect(428, 686, 424, 12), new Color(.18f, .08f, .18f));
+                Fill(new Rect(428, 686, 424f * boss.Current / boss.MaxHealth, 12), bc && bc.PhaseTwo ? new Color(1f, .25f, .55f) : new Color(.82f, .22f, .72f));
+                OutlineBox(new Rect(428, 686, 424, 12), new Color(1, 1, 1, .25f));
             }
         }
         void DrawPause()
         {
             Fill(new Rect(0, 0, 1280, 720), new Color(0, 0, 0, .68f));
-            Panel(new Rect(420, 140, 440, 450));
-            Text(new Rect(455, 168, 370, 65), "PAUSED", title, gold);
-            Text(new Rect(455, 232, 370, 28), "Expedition on hold — Chamber " + (GameManager.Instance.Rooms.Index + 1) + " / 6", small, muted);
+            Panel(new Rect(420, 115, 440, 490));
+            Text(new Rect(455, 140, 370, 60), "TẠM DỪNG", title, gold);
+            Text(new Rect(455, 202, 370, 26), "Đang ở Phòng " + (GameManager.Instance.Rooms.Index + 1) + " / 6 — " + RoomManager.Titles[GameManager.Instance.Rooms.Index], small, muted);
             if (settings) return;
-            if (Button(465, 285, 350, "RESUME EXPEDITION")) GameManager.Instance.Pause(false);
-            if (Button(465, 345, 350, "AUDIO & SETTINGS")) settings = true;
-            if (Button(465, 405, 350, "RETURN TO MAIN MENU")) GameManager.Instance.MainMenu();
-            if (Button(465, 465, 350, "QUIT TO DESKTOP")) Quit();
+            if (Button(465, 248, 350, "TIẾP TỤC CHƠI")) GameManager.Instance.Pause(false);
+            if (Button(465, 304, 350, "TOÀN MÀN HÌNH (F11)", teal)) PauseManager.ToggleFullscreen();
+            if (Button(465, 360, 350, "CÀI ĐẶT ÂM THANH")) settings = true;
+            if (Button(465, 416, 350, "VỀ MENU CHÍNH")) GameManager.Instance.MainMenu();
+            if (Button(465, 472, 350, "THOÁT GAME")) Quit();
         }
         void DrawSettings()
         {
-            Panel(new Rect(350, 200, 580, 330));
-            Text(new Rect(390, 230, 500, 50), "AUDIO & SETTINGS", heading, gold);
-            Text(new Rect(390, 302, 500, 35), "MASTER VOLUME   " + Mathf.RoundToInt(SaveManager.Volume * 100) + "%", normal, Color.white);
-            float volume = GUI.HorizontalSlider(new Rect(390, 360, 500, 25), SaveManager.Volume, 0, 1);
+            Panel(new Rect(350, 175, 580, 370));
+            Text(new Rect(390, 202, 500, 45), "CÀI ĐẶT ÂM THANH & HÌNH ẢNH", heading, gold);
+            Text(new Rect(390, 265, 500, 32), "ÂM LƯỢNG TỔNG:   " + Mathf.RoundToInt(SaveManager.Volume * 100) + "%", normal, Color.white);
+            float volume = GUI.HorizontalSlider(new Rect(390, 312, 500, 25), SaveManager.Volume, 0, 1);
             if (Mathf.Abs(volume - SaveManager.Volume) > .001f) SaveManager.SetVolume(volume);
-            if (Button(390, 445, 500, "SAVE & BACK")) settings = false;
+            if (Button(390, 365, 500, "BẬT / TẮT TOÀN MÀN HÌNH (F11)", teal)) PauseManager.ToggleFullscreen();
+            if (Button(390, 425, 500, "LƯU & QUAY LẠI")) settings = false;
         }
         void DrawEnd(bool victory)
         {
             var g = GameManager.Instance; var s = g.Score;
             Fill(new Rect(0, 0, 1280, 720), new Color(.01f, .02f, .04f, .88f));
             Panel(new Rect(320, 55, 640, 610), victory ? gold : crimson);
-            Text(new Rect(365, 82, 550, 80), victory ? "VICTORY" : "GAME OVER", title, victory ? gold : crimson);
-            string rank = s.Points >= 9000 ? "S  (GRANDMASTER VANGUARD)" : s.Points >= 6000 ? "A  (ELITE SLAYER)" : s.Points >= 3000 ? "B  (DUNGEON VETERAN)" : "C  (CHALLENGER)";
-            Text(new Rect(365, 165, 550, 32), victory ? "The Dungeon Guardian has fallen. Freedom is yours!" : "You fought bravely in the depths of the forgotten keep.", normal, muted);
-            Fill(new Rect(365, 208, 550, 2), new Color(1, 1, 1, .12f));
-            Text(new Rect(365, 224, 540, 275),
-                "MASTERY RANK         " + rank + "\n" +
-                "FINAL SCORE          " + s.Points.ToString("N0") + "\n" +
-                "COINS COLLECTED      " + s.CoinsCollected + "  (" + s.Coins + " remaining)\n" +
-                "HOSTILES SLAIN       " + s.Kills + "\n" +
-                "CHAMBERS CLEARED     " + s.RoomsCleared + " / 5\n" +
-                "EXPEDITION TIME      " + System.TimeSpan.FromSeconds(g.TimePlayed).ToString(@"mm\:ss") + "\n" +
-                "ALL-TIME HIGH SCORE  " + SaveManager.HighScore.ToString("N0"), normal, Color.white);
-            if (Button(365, 525, 550, victory ? "PLAY AGAIN" : "TRY AGAIN")) g.Play();
-            if (Button(365, 582, 550, "MAIN MENU")) g.MainMenu();
+            Text(new Rect(365, 80, 550, 75), victory ? "CHIẾN THẮNG" : "THẤT BẠI", title, victory ? gold : crimson);
+            string rank = s.Points >= 9000 ? "S  (ĐẠI CHIẾN THẦN)" : s.Points >= 6000 ? "A  (THỢ SĂN TINH ANH)" : s.Points >= 3000 ? "B  (CHIẾN BINH DÀY DẠN)" : "C  (TÂN BINH QUẢ CẢM)";
+            Text(new Rect(365, 160, 550, 32), victory ? "Hộ Vệ Hầm Ngục đã gục ngã. Bạn đã giành lại tự do!" : "Bạn đã chiến đấu hết mình nơi hầm ngục tối tăm.", normal, muted);
+            Fill(new Rect(365, 202, 550, 2), new Color(1, 1, 1, .12f));
+            Text(new Rect(365, 218, 540, 275),
+                "ĐÁNH GIÁ CHIẾN TÍCH   " + rank + "\n" +
+                "TỔNG ĐIỂM ĐẠT ĐƯỢC    " + s.Points.ToString("N0") + "\n" +
+                "VÀNG THU THẬP         " + s.CoinsCollected + "  (Còn dư " + s.Coins + ")\n" +
+                "QUÁI VẬT TIÊU DIỆT    " + s.Kills + "\n" +
+                "SỐ PHÒNG VƯỢT QUA     " + s.RoomsCleared + " / 5\n" +
+                "THỜI GIAN CHIẾN ĐẤU   " + System.TimeSpan.FromSeconds(g.TimePlayed).ToString(@"mm\:ss") + "\n" +
+                "KỶ LỤC ĐIỂM CAO NHẤT  " + SaveManager.HighScore.ToString("N0"), normal, Color.white);
+            if (Button(365, 520, 550, victory ? "CHƠI LẠI TỪ ĐẦU" : "THỬ LẠI NGAY")) g.Play();
+            if (Button(365, 576, 550, "VỀ MENU CHÍNH")) g.MainMenu();
         }
         void DrawShop()
         {
             var g = GameManager.Instance; var w = g.Player.GetComponent<WeaponManager>();
-            Panel(new Rect(310, 125, 660, 490), gold);
-            Text(new Rect(345, 148, 590, 40), "THE WANDERER'S ARCANE EMPORIUM", heading, gold);
-            Text(new Rect(345, 190, 590, 28), "AVAILABLE GOLD: " + g.Score.Coins + " G       •       [E / ESC] Close Emporium", small, teal);
+            Panel(new Rect(300, 120, 680, 495), gold);
+            Text(new Rect(335, 142, 610, 38), "CỬA HÀNG CỦA THƯƠNG NHÂN BÍ ẨN", heading, gold);
+            Text(new Rect(335, 182, 610, 26), "VÀNG HIỆN CÓ: " + g.Score.Coins + " Vàng       •       Nhấn [E / ESC] để Đóng", small, teal);
             for (int i = 0; i < ShopManager.Labels.Length; i++)
             {
-                float x = 345 + (i % 2) * 300, y = 236 + (i / 2) * 68;
+                float x = 335 + (i % 2) * 310, y = 228 + (i / 2) * 68;
                 bool owned = (i == 2 && w.Has(1)) || (i == 3 && w.Has(2));
-                string label = owned ? ShopManager.Labels[i] + "  ·  OWNED" : ShopManager.Labels[i] + "  ·  " + ShopManager.Prices[i] + " G";
+                string label = owned ? ShopManager.Labels[i] + "  ·  ĐÃ SỞ HỮU" : ShopManager.Labels[i] + "  ·  " + ShopManager.Prices[i] + " Vàng";
                 Color btnColor = owned ? muted : (g.Score.Coins >= ShopManager.Prices[i] ? gold : new Color(.45f, .42f, .38f));
-                if (Button(x, y, 285, label, btnColor)) shop.Buy(i);
+                if (Button(x, y, 295, label, btnColor)) shop.Buy(i);
             }
-            if (Button(345, 535, 585, "CONTINUE EXPEDITION", teal)) shop.Close();
+            if (Button(335, 535, 605, "TIẾP TỤC HÀNH TRÌNH", teal)) shop.Close();
         }
         void Quit()
         {

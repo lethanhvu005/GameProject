@@ -8,45 +8,74 @@ namespace DungeonEscape
         public bool Charging => Time.time < chargeEnd;
         public bool Telegraphing => chargeAt > 0 && Time.time < chargeAt;
         public Vector2 ChargeDirection { get; private set; }
-        EnemyHealth health; float nextRing, nextSummon, nextCharge, chargeAt, chargeEnd;
+        EnemyHealth health; ActorVisual visual; float nextRing, nextSummon, nextCharge, chargeAt, chargeEnd, nextGhost;
         bool enraged;
-        void Awake() { health = GetComponent<EnemyHealth>(); }
+        void Awake() { health = GetComponent<EnemyHealth>(); visual = GetComponent<ActorVisual>(); }
         void Start() { nextRing = Time.time + 3; nextSummon = Time.time + 8; nextCharge = Time.time + 5; }
         void Update()
         {
             var game = GameManager.Instance;
             if (!game.IsPlaying || health.Dead) return;
-            if (PhaseTwo && !enraged) { enraged = true; UIManager.Instance.Notify("GUARDIAN ENRAGED • PHASE II"); CameraFollow.Shake(.4f); }
+            if (PhaseTwo && !enraged)
+            {
+                enraged = true;
+                EffectPool.Shockwave(transform.position, new Color(1f, .25f, .65f, .95f), 6.5f, .45f);
+                EffectPool.Burst(transform.position, new Color(1f, .35f, .75f), 32);
+                UIManager.Instance.Notify("HỘ VỆ NỔI GIẬN • GIAI ĐOẠN II");
+                CameraFollow.Shake(.4f);
+            }
             float multiplier = PhaseTwo ? .65f : 1;
             if (Time.time >= nextRing)
             {
                 nextRing = Time.time + RingCooldown * multiplier;
+                EffectPool.Shockwave(transform.position, new Color(.95f, .3f, .85f, .85f), 4.5f, .32f);
                 for (int i = 0; i < 12; i++)
                 {
                     float a = i * Mathf.PI / 6 + Time.time * .3f;
                     Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                     Bullet.Spawn((Vector2)transform.position + d * 1.1f, d, PhaseTwo ? 7 : 5, 20, true);
                 }
-                GetComponent<ActorVisual>().Attack(); AudioManager.Instance.Play("boss"); CameraFollow.Shake(.16f);
+                visual.Attack(); AudioManager.Instance.Play("boss"); CameraFollow.Shake(.16f);
             }
             if (Time.time >= nextSummon)
             {
                 nextSummon = Time.time + SummonCooldown * multiplier;
+                EffectPool.Shockwave(transform.position, new Color(.85f, .25f, 1f, .9f), 5.2f, .38f);
                 // Limit live adds to avoid an unbounded summon backlog.
                 if (game.Rooms.EnemiesRemaining < 10)
-                    for (int i = 0; i < (PhaseTwo ? 5 : 3); i++) game.Rooms.Spawner.Spawn(EnemyKind.Skeleton, game.Rooms.SafeSpawnNear(transform.position, i));
+                    for (int i = 0; i < (PhaseTwo ? 5 : 3); i++)
+                    {
+                        Vector2 sp = game.Rooms.SafeSpawnNear(transform.position, i);
+                        EffectPool.Shockwave(sp, new Color(.9f, .3f, 1f, .85f), 2.2f, .3f);
+                        game.Rooms.Spawner.Spawn(EnemyKind.Skeleton, sp);
+                    }
                 EffectPool.Burst(transform.position, Color.magenta, 25);
-                UIManager.Instance.Notify("THE GUARDIAN SUMMONS THE FALLEN");
+                UIManager.Instance.Notify("HỘ VỆ TRIỆU HỒI ĐỘI QUÂN HÀI CỐT!");
             }
             if (Time.time >= nextCharge)
             {
                 nextCharge = Time.time + ChargeCooldown * multiplier; chargeAt = Time.time + .85f;
                 ChargeDirection = (game.Player.transform.position - transform.position).normalized;
-                UIManager.Instance.Notify("GUARDIAN CHARGE — DASH TO EVADE");
+                EffectPool.Shockwave(transform.position, new Color(1f, .2f, .3f, .85f), 3.6f, .3f);
+                UIManager.Instance.Notify("HỘ VỆ LAO TỚI — NHẤN [SPACE] ĐỂ NÉ!");
             }
             if (chargeAt > 0 && Time.time >= chargeAt)
-            { chargeAt = 0; chargeEnd = Time.time + .7f; GetComponent<ActorVisual>().Attack(); CameraFollow.Shake(.25f); }
-            if (Telegraphing) EffectPool.Burst((Vector2)transform.position + ChargeDirection * 1.5f, Color.red, 1);
+            {
+                chargeAt = 0; chargeEnd = Time.time + .7f;
+                EffectPool.Shockwave(transform.position, new Color(1f, .3f, .35f, .9f), 4f, .25f);
+                visual.Attack(); CameraFollow.Shake(.25f);
+            }
+            if (Telegraphing)
+            {
+                for (int i = 1; i <= 4; i++)
+                    EffectPool.Burst((Vector2)transform.position + ChargeDirection * (i * 1.6f), new Color(1f, .2f, .3f, .85f), 1);
+            }
+            if (Charging && Time.time >= nextGhost && visual && visual.Body)
+            {
+                nextGhost = Time.time + .04f;
+                var sr = visual.Body.GetComponent<SpriteRenderer>();
+                EffectPool.Ghost(sr.sprite, visual.Body.position, transform.localScale, new Color(1f, .2f, .55f, .55f), .24f);
+            }
         }
         void OnCollisionStay2D(Collision2D collision)
         {

@@ -41,20 +41,22 @@ namespace DungeonEscape
             if (Type == PickupType.Coin)
             {
                 GameManager.Instance.Score.AddCoins(Amount);
-                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+" + Amount + "G", new Color(1f, .84f, .32f), 14);
+                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+" + Amount + " Vàng", new Color(1f, .84f, .32f), 14);
             }
             else if (Type == PickupType.Health)
             {
                 player.Heal(25);
-                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+25 HP", new Color(.35f, 1f, .55f), 15);
+                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+25 Máu", new Color(.35f, 1f, .55f), 15);
             }
             else
             {
                 player.GetComponent<WeaponManager>().AddAmmo(30);
-                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+30 AMMO", new Color(.4f, .92f, 1f), 14);
+                UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .4f, "+30 Đạn", new Color(.4f, .92f, 1f), 14);
             }
             AudioManager.Instance.Play(Type == PickupType.Coin ? "coin" : "pickup");
-            EffectPool.Burst(transform.position, Type == PickupType.Health ? Color.green : Color.yellow, 8);
+            Color fxCol = Type == PickupType.Health ? new Color(.35f, 1f, .55f) : (Type == PickupType.Coin ? new Color(1f, .86f, .3f) : new Color(.4f, .92f, 1f));
+            EffectPool.Shockwave(transform.position, fxCol, 1.5f, .2f);
+            EffectPool.Burst(transform.position, fxCol, 9);
             Destroy(gameObject);
         }
     }

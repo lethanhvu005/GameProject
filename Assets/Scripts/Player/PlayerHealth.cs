@@ -18,7 +18,7 @@ namespace DungeonEscape
             Current = Mathf.Max(0, Current - value); invulnerableUntil = Time.time + damageGrace;
             GameManager.Instance.Rooms?.NotifyPlayerDamaged();
             visual.Flash(); EffectPool.Burst(transform.position, Color.red, 10);
-            UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .7f, "-" + value + " HP", new Color(1f, .35f, .45f), 16);
+            UIManager.Instance?.Popup((Vector2)transform.position + Vector2.up * .7f, "-" + value + " Máu", new Color(1f, .35f, .45f), 16);
             AudioManager.Instance.Play("playerhit"); UIManager.Instance.Flash(); CameraFollow.Shake(.2f);
             if (Current == 0) { visual.Die(); GameManager.Instance.Finish(false); }
         }

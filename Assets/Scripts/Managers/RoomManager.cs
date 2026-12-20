@@ -4,15 +4,15 @@ namespace DungeonEscape
 {
     public sealed class RoomManager : MonoBehaviour
     {
-        public static readonly string[] Titles = { "THE FORGOTTEN GATE", "WINGS IN THE DARK", "IRON & BONE", "THE WANDERER'S SHOP", "THE LAST WATCH", "DUNGEON GUARDIAN" };
+        public static readonly string[] Titles = { "CỔNG LÃNG QUÊN", "ĐÔI CÁNH BÓNG ĐÊM", "SẮT ĐÁ & XƯƠNG TÀN", "TRẠM THƯƠNG NHÂN", "PHÒNG TUẦN TRA CUỐI", "HỘ VỆ HẦM NGỤC" };
         public static readonly string[] Subtitles =
         {
-            "Break the ancient seal and purge the vanguard",
-            "Watch the shadows — elite hunters prowl the dark",
-            "Armored warlords guard the inner sanctum",
-            "Rest by the arcane fire and trade your spoils",
-            "Survive the gauntlet before the throne room",
-            "Slay the immortal warden to reclaim your freedom"
+            "Phá vỡ phong ấn cổ xưa và tiêu diệt đội quân tiên phong",
+            "Cẩn thận trong bóng tối — Thợ săn Tinh Anh đang rình rập",
+            "Những chiến binh hạng nặng canh giữ thánh điện bên trong",
+            "Nghỉ chân bên lửa thiêng và trao đổi chiến lợi phẩm",
+            "Vượt qua thử thách cuối cùng trước ngai vàng",
+            "Đánh bại Hộ Vệ Bất Tử để giành lại tự do"
         };
         public int Index { get; private set; }
         public Transform Root { get; private set; }
@@ -45,7 +45,7 @@ namespace DungeonEscape
             if (IsShop) { Cleared = true; OpenDoor(); }
             SaveManager.SaveRun(GameManager.Instance.Score.Points, index + 1);
             AudioManager.Instance.SetBoss(index == 5);
-            UIManager.Instance.Notify(Titles[index] + "\n" + Subtitles[index]); transitioning = false;
+            UIManager.Instance.Notify("PHÒNG " + (index + 1) + ": " + Titles[index] + "\n" + Subtitles[index]); transitioning = false;
             Camera.main.GetComponent<CameraFollow>().Snap();
         }
         public void Register(EnemyHealth enemy) { enemies.Add(enemy); if (enemy.Kind == EnemyKind.Guardian) Boss = enemy; }
@@ -64,11 +64,11 @@ namespace DungeonEscape
                 {
                     GameManager.Instance.Score.AddPoints(250);
                     Pickup.Create(PickupType.Coin, new Vector2(10, 1), 5);
-                    UIManager.Instance.Notify("FLAWLESS CHAMBER CLEAR  +750\n+5 Bonus Gold  •  Eastern gate unlocked");
+                    UIManager.Instance.Notify("HOÀN HẢO KHÔNG MẤT MÁU  +750 ĐIỂM\nThưởng +5 Vàng  •  Cổng Đông đã mở →");
                 }
                 else
                 {
-                    UIManager.Instance.Notify("ROOM CLEARED  +500\nProceed through the eastern gate →");
+                    UIManager.Instance.Notify("ĐÃ DỌN SẠCH PHÒNG  +500 ĐIỂM\nĐi qua cổng phía Đông để tiếp tục →");
                 }
             }
         }
@@ -78,9 +78,15 @@ namespace DungeonEscape
             Vector2 p = GameManager.Instance.Player.transform.position;
             if (Cleared && p.x > 13 && Mathf.Abs(p.y) < 1.25f && Index < 5) EnterRoom(Index + 1);
 
+            if (ShrineAvailable && shrineGlow)
+            {
+                shrineGlow.transform.Rotate(0, 0, 22f * Time.deltaTime);
+                float s = 3.1f + Mathf.Sin(Time.time * 3.5f) * .2f;
+                shrineGlow.transform.localScale = new Vector3(s, s, 1);
+            }
             if (ShrineAvailable && Vector2.Distance(p, ShrinePosition) < 2.1f)
             {
-                UIManager.Instance.SetPrompt("[E] COMMUNE WITH ANCIENT SHRINE (FREE BLESSING)");
+                UIManager.Instance.SetPrompt("[E] CẦU NGUYỆN TẠI ĐÀI TẾ CỔ (NHẬN CHÚC PHÚC MIỄN PHÍ)");
                 if (Input.GetKeyDown(KeyCode.E)) ActivateShrine();
             }
         }
@@ -92,11 +98,12 @@ namespace DungeonEscape
             var w = p.GetComponent<WeaponManager>();
             int roll = (Index + GameManager.Instance.Score.Kills) % 3;
             string blessing;
-            if (roll == 0) { w.DamageMultiplier *= 1.12f; blessing = "SHRINE OF WRATH: Weapon Damage +12%"; }
-            else if (roll == 1) { p.UpgradeHealth(15); p.Heal(20); blessing = "SHRINE OF VITALITY: Max HP +15 & Restored"; }
-            else { w.FireRateMultiplier *= 1.12f; w.AddAmmo(45); blessing = "SHRINE OF ZEAL: Fire Rate +12% & +45 Ammo"; }
+            if (roll == 0) { w.DamageMultiplier *= 1.12f; blessing = "CHÚC PHÚC CUỒNG NỘ: +12% Sát thương súng"; }
+            else if (roll == 1) { p.UpgradeHealth(15); p.Heal(20); blessing = "CHÚC PHÚC SINH LỰC: +15 Máu tối đa & Hồi máu"; }
+            else { w.FireRateMultiplier *= 1.12f; w.AddAmmo(45); blessing = "CHÚC PHÚC THẦN TỐC: +12% Tốc bắn & +45 Đạn"; }
             if (shrineGlow) shrineGlow.color = new Color(.3f, .9f, .8f, .12f);
-            EffectPool.Burst(ShrinePosition, new Color(.3f, 1f, .9f), 22);
+            EffectPool.Shockwave(ShrinePosition, new Color(.3f, 1f, .92f, .9f), 4.2f, .38f);
+            EffectPool.Burst(ShrinePosition, new Color(.3f, 1f, .9f), 26);
             AudioManager.Instance.Play("chest");
             UIManager.Instance.Notify(blessing);
         }
@@ -105,7 +112,8 @@ namespace DungeonEscape
             door.GetComponent<Collider2D>().enabled = false;
             doorVisual.color = new Color(.25f, 1f, .78f, .35f);
             if (gateGlow) gateGlow.color = new Color(.2f, 1f, .8f, .45f);
-            EffectPool.Burst(door.transform.position, new Color(.3f, 1f, .85f), 18);
+            EffectPool.Shockwave(door.transform.position, new Color(.3f, 1f, .85f, .9f), 3.8f, .35f);
+            EffectPool.Burst(door.transform.position, new Color(.3f, 1f, .85f), 20);
             AudioManager.Instance.Play("door"); Navigation.Rebuild();
         }
         public Vector2 SafeSpawnNear(Vector2 center, int ordinal)

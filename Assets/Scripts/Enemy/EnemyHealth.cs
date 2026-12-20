@@ -31,7 +31,7 @@ namespace DungeonEscape
             if (UIManager.Instance)
             {
                 Color popColor = critical ? new Color(1f, .85f, .25f) : Color.white;
-                UIManager.Instance.Popup((Vector2)transform.position + Vector2.up * .6f, (critical ? "CRIT " : "-") + amount, popColor, critical ? 19 : 15);
+                UIManager.Instance.Popup((Vector2)transform.position + Vector2.up * .6f, (critical ? "CHÍ MẠNG " : "-") + amount, popColor, critical ? 18 : 15);
             }
             if (Dead)
             {
@@ -42,13 +42,18 @@ namespace DungeonEscape
                 if (game.Score.Combo >= 3 && game.Player)
                 {
                     game.Player.Heal(2); // Bloodlust combo sustain
+                    EffectPool.Shockwave(game.Player.transform.position, new Color(.3f, 1f, .55f, .75f), 1.8f, .24f);
                 }
                 int coins = Random.Range(MinCoins, MaxCoins + 1);
                 if (Kind == EnemyKind.Guardian) game.Score.AddCoins(coins);
                 else Pickup.Create(PickupType.Coin, transform.position, coins);
                 if (Random.value < (IsElite ? .65f : .28f)) Pickup.Create(PickupType.Health, (Vector2)transform.position + Vector2.right * .45f);
                 if (Random.value < .65f || Kind == EnemyKind.Orc || IsElite) Pickup.Create(PickupType.Ammo, (Vector2)transform.position + Vector2.left * .4f);
-                EffectPool.Burst(transform.position, IsElite ? new Color(1f, .75f, .2f) : new Color(.85f, .22f, .42f), IsElite ? 24 : 16);
+                Color deathCol = IsElite ? new Color(1f, .78f, .22f) : new Color(.9f, .22f, .42f);
+                EffectPool.Shockwave(transform.position, deathCol, IsElite ? 3.2f : 2.1f, .28f);
+                EffectPool.Decal(transform.position, "blood", new Color(.65f, .12f, .28f, .7f), IsElite ? 1.35f : 1f, 8f);
+                EffectPool.Burst(transform.position, deathCol, IsElite ? 26 : 16);
+                if (IsElite || Kind == EnemyKind.Guardian) CameraFollow.Shake(Kind == EnemyKind.Guardian ? .45f : .18f);
                 GetComponent<ActorVisual>().Die(); AudioManager.Instance.Play("death");
                 game.Rooms.EnemyDied(this); Destroy(gameObject, .5f);
             }

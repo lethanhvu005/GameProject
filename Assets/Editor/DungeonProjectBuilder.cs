@@ -129,7 +129,7 @@ public static class DungeonProjectBuilder
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var camera = new GameObject("Main Camera"); camera.tag = "MainCamera";
-        var cam = camera.AddComponent<Camera>(); cam.orthographic = true; cam.orthographicSize = 9.4f;
+        var cam = camera.AddComponent<Camera>(); cam.orthographic = true; cam.orthographicSize = 11.2f;
         cam.backgroundColor = new Color(.035f, .04f, .065f); cam.clearFlags = CameraClearFlags.SolidColor;
         camera.transform.position = new Vector3(0, 0, -10); camera.AddComponent<AudioListener>(); camera.AddComponent<CameraFollow>();
         var systems = new GameObject("Dungeon Systems"); systems.AddComponent<ScoreManager>(); systems.AddComponent<EnemySpawner>();

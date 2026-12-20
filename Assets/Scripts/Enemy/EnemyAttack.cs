@@ -9,7 +9,10 @@ namespace DungeonEscape
         public void TryAttack(PlayerHealth target)
         {
             if (Time.time < nextAttack) return;
-            nextAttack = Time.time + Cooldown; target.Damage(Damage);
+            nextAttack = Time.time + Cooldown;
+            Vector2 dir = (target.transform.position - transform.position).normalized;
+            EffectPool.Slash((Vector2)transform.position + dir * .55f, dir, new Color(1f, .35f, .45f), 1.45f);
+            target.Damage(Damage);
             GetComponent<ActorVisual>().Attack();
         }
         void OnCollisionStay2D(Collision2D collision)

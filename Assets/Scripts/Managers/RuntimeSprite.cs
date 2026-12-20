@@ -143,6 +143,31 @@ namespace DungeonEscape
                     case "spark":
                         Begin(); R(13, 13, 6, 6, Color.white); R(15, 10, 2, 12, Color.white); R(10, 15, 12, 2, Color.white);
                         return Finish(name);
+                    case "ring":
+                        Begin();
+                        for (int x = 0; x < 32; x++) for (int y = 0; y < 32; y++)
+                        {
+                            float d = Vector2.Distance(new Vector2(x, y), new Vector2(15.5f, 15.5f));
+                            float ringAlpha = Mathf.Clamp01(1f - Mathf.Abs(d - 12.5f) / 2.2f);
+                            float innerGlow = Mathf.Clamp01(1f - d / 14f) * .2f;
+                            tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Max(ringAlpha, innerGlow)));
+                        }
+                        return Finish(name);
+                    case "shell":
+                        Begin();
+                        R(12, 14, 8, 4, Outline);
+                        R(13, 15, 6, 2, Gold);
+                        R(13, 16, 4, 1, BrightGold);
+                        return Finish(name);
+                    case "slash":
+                        Begin();
+                        for (int i = -10; i <= 10; i++)
+                        {
+                            int sx = 16 + Mathf.RoundToInt(Mathf.Cos(i * .12f) * 10);
+                            int sy = 16 + i;
+                            R(sx, sy, 3, 2, Color.white);
+                        }
+                        return Finish(name);
                     case "projectile":
                         Begin();
                         R(6, 13, 20, 6, new Color32(255, 255, 255, 110));

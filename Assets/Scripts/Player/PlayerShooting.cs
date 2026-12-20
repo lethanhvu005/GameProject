@@ -20,7 +20,11 @@ namespace DungeonEscape
                 Bullet.Spawn(aim.Muzzle, direction, w.BulletSpeed, Mathf.RoundToInt(w.Damage * weapons.DamageMultiplier * critFactor), false, empowered);
             }
             GetComponent<ActorVisual>().Attack();
-            EffectPool.Burst(aim.Muzzle, empowered ? new Color(1f, .9f, .3f) : new Color(1, .8f, .3f), empowered ? 10 : 6);
+            aim.Kick(empowered);
+            Vector2 side = new Vector2(-aim.Direction.y, aim.Direction.x) * (aim.Direction.x < 0 ? 1 : -1);
+            EffectPool.Shell((Vector2)aim.Gun.position, side - aim.Direction * .4f);
+            if (empowered) EffectPool.Shockwave(aim.Muzzle, new Color(1f, .88f, .3f, .9f), 1.9f, .22f);
+            EffectPool.Burst(aim.Muzzle, empowered ? new Color(1f, .9f, .3f) : new Color(1, .8f, .3f), empowered ? 12 : 6);
             AudioManager.Instance.Play("gun"); if (w.Pellets > 1 || empowered) CameraFollow.Shake(.13f);
             return true;
         }

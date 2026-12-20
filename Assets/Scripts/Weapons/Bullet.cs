@@ -39,7 +39,10 @@ namespace DungeonEscape
                 if (hostile) hit.collider.GetComponent<PlayerHealth>()?.Damage(damage);
                 else hit.collider.GetComponent<EnemyHealth>()?.Damage(damage, critical);
                 hit.collider.GetComponent<Breakable>()?.Damage(damage);
-                EffectPool.Burst(hit.point, visual.color, critical ? 9 : 5); Release(); return;
+                if (critical || hostile)
+                    EffectPool.Shockwave(hit.point, visual.color, critical ? 1.85f : 1.15f, .2f);
+                EffectPool.Burst(hit.point, visual.color, critical ? 12 : 6);
+                Release(); return;
             }
             transform.position += (Vector3)(direction * step);
             if (Time.time >= nextTrail)
