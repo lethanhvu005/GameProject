@@ -406,15 +406,19 @@ namespace DungeonEscape
         {
             Panel(new Rect(14, 65, 310, 202), teal);
             Text(new Rect(28, 73, 282, 24), "RANKING TOP 5", heading, teal);
-            Text(new Rect(28, 101, 282, 22), "BẠN: HẠNG #" + SaveManager.CurrentRank(currentScore) + "   " + currentScore.ToString("N0") + " ĐIỂM", small, brightGold);
+            int currentRank = SaveManager.CurrentRank(currentScore);
+            Text(new Rect(28, 101, 282, 22), "BẠN: HẠNG #" + currentRank + "   " + currentScore.ToString("N0") + " ĐIỂM", small, brightGold);
             Fill(new Rect(28, 128, 282, 1), slate);
             for (int i = 0; i < 5; i++)
             {
-                int score = SaveManager.RankingScore(i);
+                bool isCurrentPlayer = currentRank == i + 1;
+                int savedIndex = i - (currentRank <= i + 1 ? 1 : 0);
+                int score = isCurrentPlayer ? currentScore : SaveManager.RankingScore(savedIndex);
                 float y = 137 + i * 24;
-                Text(new Rect(30, y, 48, 20), "#" + (i + 1), small, i == 0 ? brightGold : muted);
-                Text(new Rect(82, y, 145, 20), score > 0 ? score.ToString("N0") + " ĐIỂM" : "CHƯA CÓ DỮ LIỆU", small, score > 0 ? Color.white : muted);
-                Text(new Rect(230, y, 80, 20), score > 0 ? SaveManager.RankingRoom(i) + "/6" : "—", right, teal);
+                Color rowColor = isCurrentPlayer ? brightGold : (i == 0 ? brightGold : muted);
+                Text(new Rect(30, y, 48, 20), isCurrentPlayer ? "BẠN" : "#" + (i + 1), small, rowColor);
+                Text(new Rect(82, y, 145, 20), score > 0 ? score.ToString("N0") + " ĐIỂM" : isCurrentPlayer ? "0 ĐIỂM" : "CHƯA CÓ DỮ LIỆU", small, isCurrentPlayer ? brightGold : (score > 0 ? Color.white : muted));
+                Text(new Rect(230, y, 80, 20), score > 0 && !isCurrentPlayer ? SaveManager.RankingRoom(savedIndex) + "/6" : isCurrentPlayer ? "ĐANG CHƠI" : "—", right, isCurrentPlayer ? brightGold : teal);
             }
         }
         void Shade() { Fill(viewport, new Color(.01f, .015f, .055f, .8f)); }
