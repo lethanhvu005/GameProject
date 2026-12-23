@@ -336,6 +336,7 @@ namespace DungeonEscape
         }
         void DrawHUD()
         {
+            // HUD hiển thị HP, room/objective, score/coin/combo, vũ khí, đạn, dash và Boss HP.
             var g = GameManager.Instance;
             var p = g.Player;
             var w = p.GetComponent<WeaponManager>();

@@ -8,6 +8,7 @@ namespace DungeonEscape
         void Update() { if (GameManager.Instance.IsPlaying && Input.GetMouseButton(0) && !UIManager.Instance.BlocksShooting) TryShoot(); }
         public bool TryShoot()
         {
+            // WeaponManager kiểm tra cooldown, magazine và trạng thái reload trước khi bắn.
             if (Time.time < nextShot || !weapons.Consume()) return false;
             Weapon w = weapons.Current; nextShot = Time.time + w.FireInterval / weapons.FireRateMultiplier;
             bool empowered = dash && dash.EmpoweredShot;
@@ -15,6 +16,7 @@ namespace DungeonEscape
             float critFactor = empowered ? 1.5f : 1f;
             for (int i = 0; i < w.Pellets; i++)
             {
+                // Shotgun sinh nhiều pellet; Pistol/SMG chỉ sinh một projectile.
                 float angle = w.Pellets == 1 ? 0 : Mathf.Lerp(-w.Spread, w.Spread, i / (float)(w.Pellets - 1));
                 Vector2 direction = Quaternion.Euler(0, 0, angle) * aim.Direction;
                 Bullet.Spawn(aim.Muzzle, direction, w.BulletSpeed, Mathf.RoundToInt(w.Damage * weapons.DamageMultiplier * critFactor), false, empowered);

@@ -8,6 +8,7 @@ namespace DungeonEscape
         float nextAttack;
         public void TryAttack(PlayerHealth target)
         {
+            // Tấn công cận chiến được giới hạn bởi cooldown để không gây damage mỗi frame.
             if (Time.time < nextAttack) return;
             nextAttack = Time.time + Cooldown;
             Vector2 dir = (target.transform.position - transform.position).normalized;

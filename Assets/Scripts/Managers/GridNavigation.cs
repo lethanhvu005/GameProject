@@ -18,6 +18,7 @@ namespace DungeonEscape
         Vector2 Position(int i) => new Vector2(i % Width - 14, i / Width - 8);
         public void FindPath(Vector2 start, Vector2 goal, List<Vector2> result)
         {
+            // BFS duyệt các ô ngang/dọc và lưu parent để dựng đường ngắn nhất quanh vật cản.
             result.Clear(); frontier.Clear(); reverse.Clear();
             for (int i = 0; i < parent.Length; i++) parent[i] = -1;
             int source = Cell(start), target = Cell(goal);

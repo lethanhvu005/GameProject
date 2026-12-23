@@ -35,6 +35,7 @@ namespace DungeonEscape
         public void NotifyPlayerDamaged() { roomDamaged = true; }
         public void EnterRoom(int index)
         {
+            // Tạo layout phòng mới, reset enemy list, đóng cửa và spawn đội hình tương ứng.
             transitioning = true; Bullet.ClearAll();
             if (Root) { Root.gameObject.SetActive(false); Destroy(Root.gameObject); }
             merchant = null; merchantViews = null; exitArrow = null;
@@ -87,6 +88,7 @@ namespace DungeonEscape
             Vector2 p = GameManager.Instance.Player.transform.position;
             if (Cleared && p.x > 13 && Mathf.Abs(p.y) < 1.25f && Index < 5)
             {
+                // Chỉ chuyển phòng khi đã clear toàn bộ quái và Player chạm cổng phía Đông.
                 EnterRoom(Index + 1);
                 return;
             }
@@ -179,6 +181,7 @@ namespace DungeonEscape
         }
         void BuildRoom(int index)
         {
+            // Sinh sàn, tường, cột, đuốc, vật cản và các đạo cụ dungeon bằng sprite runtime.
             Root = new GameObject("Room " + (index + 1)).transform;
             Color[] primaryPalette =
             {

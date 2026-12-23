@@ -6,6 +6,7 @@ namespace DungeonEscape
         [SerializeField] int health = 30;
         public void Damage(int value)
         {
+            // Thùng bị phá có xác suất rơi coin, potion hoặc ammo rồi được xóa khỏi phòng.
             if (health <= 0) return;
             health -= value; EffectPool.Burst(transform.position, new Color(.75f, .45f, .18f), 8);
             if (health > 0) return;

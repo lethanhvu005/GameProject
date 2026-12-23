@@ -27,6 +27,7 @@ namespace DungeonEscape
         public void Snap() { transform.position = Destination(); velocity = Vector3.zero; }
         void LateUpdate()
         {
+            // Camera SmoothDamp bám Player và Clamp vị trí để không vượt khỏi biên map.
             if (Time.timeScale == 0) { FitViewport(); return; }
             Vector3 destination = Destination();
             transform.position = Vector3.SmoothDamp(transform.position, destination, ref velocity, smoothTime);

@@ -14,6 +14,7 @@ namespace DungeonEscape
         }
         public void Open()
         {
+            // Rương chỉ nhận tương tác một lần và trao điểm, coin, đạn, máu hoặc vũ khí.
             if (Opened) return; Opened = true;
             var game = GameManager.Instance; var weapons = game.Player.GetComponent<WeaponManager>();
             game.Score.AddPoints(300); game.Score.AddCoins(15); weapons.AddAmmo(30); game.Player.Heal(15);

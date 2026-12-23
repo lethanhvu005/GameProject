@@ -55,6 +55,7 @@ namespace DungeonEscape
         public void Die() { deadAt = Time.unscaledTime; if (aura) aura.enabled = false; }
         void LateUpdate()
         {
+            // Chọn frame theo hướng nhìn và vận tốc; death/hit/attack được thể hiện bằng pose và màu.
             Vector2 move = physicsBody.linearVelocity;
             if (deadAt < 0 && GameManager.Instance && GameManager.Instance.IsPlaying)
             {

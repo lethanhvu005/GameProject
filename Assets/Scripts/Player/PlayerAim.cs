@@ -65,6 +65,7 @@ namespace DungeonEscape
             bool aiming = firing || (!dash.IsDashing && Time.time < aimUntil);
             if (aiming && view)
             {
+                // Đổi vị trí chuột từ screen space sang world space để xác định hướng ngắm.
                 Vector2 delta = view.ScreenToWorldPoint(pointer) - transform.position;
                 if (delta.sqrMagnitude > .0025f) Direction = delta.normalized;
             }

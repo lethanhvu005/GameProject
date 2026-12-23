@@ -28,6 +28,7 @@ namespace DungeonEscape
             if (Input.GetKeyDown(KeyCode.Alpha3)) Select(2);
             if (Reloading && Time.time >= reloadEnd)
             {
+                // Nạp chỉ số đạn còn thiếu trong magazine, không làm mất đạn thừa.
                 int amount = Mathf.Min(Current.Magazine - Ammo, Reserve);
                 magazines[Index] += amount; Reserve -= amount; Reloading = false;
             }

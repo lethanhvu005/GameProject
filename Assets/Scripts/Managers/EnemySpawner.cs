@@ -12,6 +12,7 @@ namespace DungeonEscape
         }
         public void SpawnRoom(int index)
         {
+            // Mỗi phòng có đội hình riêng; phòng 4 sinh quái ngẫu nhiên để tăng độ lặp lại.
             if (index == 0)
             {
                 Spawn(EnemyKind.Skeleton, new Vector2(1, 4));

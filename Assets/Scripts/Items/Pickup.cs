@@ -37,6 +37,7 @@ namespace DungeonEscape
         void OnTriggerStay2D(Collider2D other) { Collect(other.GetComponent<PlayerHealth>()); }
         public void Collect(PlayerHealth player)
         {
+            // Trigger pickup cộng coin, hồi máu hoặc tăng reserve ammo khi Player đi qua.
             if (!player || collected || !GameManager.Instance.IsPlaying) return;
             if (Type == PickupType.Health && player.Current == player.Maximum) return;
             collected = true;

@@ -15,6 +15,7 @@ namespace DungeonEscape
         public bool IsPlaying => State == RunState.Playing;
         void Awake()
         {
+            // GameManager là state machine cấp run: Menu, Playing, Paused, GameOver và Victory.
             Instance = this;
             Time.timeScale = 1;
             Score = GetComponent<ScoreManager>();
@@ -43,6 +44,7 @@ namespace DungeonEscape
         }
         public void Finish(bool victory)
         {
+            // Kết thúc run lưu tổng điểm ranking một lần, sau đó đóng băng gameplay.
             if (!IsPlaying) return;
             State = victory ? RunState.Victory : RunState.GameOver;
             SaveManager.SaveRun(Score.Points, Rooms.Index + 1);

@@ -28,6 +28,7 @@ namespace DungeonEscape
         }
         public static void SaveRun(int score, int room)
         {
+            // PlayerPrefs lưu kỷ lục cá nhân, phòng sâu nhất và chèn tổng điểm vào Top 5.
             PlayerPrefs.SetInt(Prefix + "HighScore", Mathf.Max(score, HighScore));
             PlayerPrefs.SetInt(Prefix + "HighestRoom", Mathf.Max(room, HighestRoom));
             SaveRanking(score, room);

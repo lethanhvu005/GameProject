@@ -35,6 +35,7 @@ namespace DungeonEscape
         public void ConsumeEmpower() { empowerUntil = 0; }
         public bool TryDash()
         {
+            // Dash lấy hướng di chuyển gần nhất, có thời lượng ngắn và cooldown.
             if (Time.time < nextDash) return false;
             Direction = GetComponent<PlayerMovement>().LastDirection;
             endTime = Time.time + duration; nextDash = Time.time + cooldown;

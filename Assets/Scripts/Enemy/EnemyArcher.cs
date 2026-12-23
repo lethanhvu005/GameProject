@@ -9,6 +9,7 @@ namespace DungeonEscape
         void Start() { nextFire = Time.time + 1; }
         public void TryFire(Vector2 direction)
         {
+            // Archer bắn projectile tầm xa theo hướng Player với fire rate riêng.
             if (Time.time < nextFire) return;
             nextFire = Time.time + FireInterval;
             Bullet.Spawn((Vector2)transform.position + direction * .65f, direction, ProjectileSpeed, Damage, true, arrow: true);

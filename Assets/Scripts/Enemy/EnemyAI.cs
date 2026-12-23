@@ -5,6 +5,7 @@ namespace DungeonEscape
     public enum AIState { Idle, Chase, Attack, Dead }
     public sealed class EnemyAI : MonoBehaviour
     {
+        // FSM của quái: Idle khi chưa thấy Player, Chase khi truy đuổi, Attack khi vào tầm, Dead khi chết.
         public float Speed = 2.5f, DetectionRange = 25, AttackDistance = .9f;
         public AIState State { get; private set; }
         public Vector2 Motion { get; private set; }
@@ -24,6 +25,7 @@ namespace DungeonEscape
             if (boss && boss.Charging) { Motion = boss.ChargeDirection * boss.ChargeSpeed; State = AIState.Attack; return; }
             if (boss && boss.Telegraphing) { Motion = Vector2.zero; State = AIState.Attack; return; }
             if (delta.magnitude > DetectionRange) { State = AIState.Idle; Motion = Vector2.zero; return; }
+            // Linecast kiểm tra đường nhìn trước khi chuyển từ Chase sang Attack.
             bool sight = !Physics2D.Linecast(transform.position, game.Player.transform.position, LayerMask.GetMask("Wall", "Destructible"));
             if (archer && sight && delta.magnitude < 8)
             {

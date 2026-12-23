@@ -5,6 +5,7 @@ namespace DungeonEscape
     {
         void Update()
         {
+            // ESC chuyển giữa Playing và Paused; Time.timeScale được GameManager điều khiển.
             if (Input.GetKeyDown(KeyCode.F11)) ToggleFullscreen();
             if (!Input.GetKeyDown(KeyCode.Escape)) return;
             if (UIManager.Instance.CloseOverlay()) return;

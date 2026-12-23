@@ -15,12 +15,14 @@ namespace DungeonEscape
         int combo; float lastKill = -100;
         public void Kill(int points)
         {
+            // Điểm hạ quái được nhân theo combo nếu các lần hạ cách nhau không quá 5 giây.
             combo = Time.time - lastKill <= 5 ? Mathf.Min(combo + 1, 4) : 1;
             lastKill = Time.time; Points += points * combo; Kills++;
         }
         public void AddPoints(int amount) { Points += amount; }
         public int ClearRoom(float clearSeconds, bool noDamage)
         {
+            // Điểm phòng gồm base score, thưởng tốc độ và thưởng hoàn hảo nếu không mất máu.
             RoomsCleared++;
             LastRoomTimeBonus = Mathf.Clamp(1000 - Mathf.RoundToInt(clearSeconds * 25f), 0, 1000);
             LastRoomBonus = 500 + LastRoomTimeBonus + (noDamage ? 250 : 0);

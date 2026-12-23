@@ -25,6 +25,7 @@ namespace DungeonEscape
                 CameraFollow.Shake(.4f);
             }
             float multiplier = PhaseTwo ? .65f : 1;
+            // Boss luân phiên vòng đạn, triệu hồi Skeleton và charge; Phase II rút ngắn cooldown.
             if (Time.time >= nextRing)
             {
                 nextRing = Time.time + RingCooldown * multiplier;

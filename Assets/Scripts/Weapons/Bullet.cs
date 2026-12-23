@@ -10,6 +10,7 @@ namespace DungeonEscape
         public static Bullet Spawn(Vector2 position, Vector2 direction, float speed, int damage, bool hostile, bool critical = false, bool arrow = false)
         {
             Bullet bullet = null;
+            // Object Pooling tái sử dụng projectile đã tắt thay vì Instantiate/Destroy liên tục.
             while (Pool.Count > 0 && bullet == null) bullet = Pool.Dequeue();
             if (!bullet)
             {
@@ -34,6 +35,7 @@ namespace DungeonEscape
             if (!GameManager.Instance || !GameManager.Instance.IsPlaying) return;
             float step = speed * Time.fixedDeltaTime;
             // Sweep prevents fast projectiles from tunnelling through thin walls.
+            // CircleCast sweep giúp đạn nhanh không xuyên qua tường hoặc mục tiêu mỏng.
             RaycastHit2D hit = Physics2D.CircleCast(transform.position, .09f, direction, step, mask);
             if (hit.collider)
             {

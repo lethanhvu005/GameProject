@@ -13,11 +13,13 @@ namespace DungeonEscape
         void Awake() { body = GetComponent<Rigidbody2D>(); dash = GetComponent<PlayerDash>(); }
         void Update()
         {
+            // Đọc WASD/Arrow và normalize vector để di chuyển 8 hướng không nhanh hơn khi đi chéo.
             Direction = GameManager.Instance.IsPlaying ? new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized : Vector2.zero;
             if (Direction.sqrMagnitude > .01f) LastDirection = Direction;
         }
         void FixedUpdate()
         {
+            // Đặt vận tốc trong FixedUpdate để chuyển động đồng bộ với Physics2D.
             body.linearVelocity = GameManager.Instance.IsPlaying ? (dash.IsDashing ? dash.Direction * dash.Speed : Direction * speed) : Vector2.zero;
         }
     }

@@ -17,6 +17,7 @@ namespace DungeonEscape
         public void Close() { IsOpen = false; }
         public bool Buy(int index)
         {
+            // Shop kiểm tra khoảng cách, coin và vật phẩm đã sở hữu trước khi áp dụng upgrade.
             if (!GameManager.Instance.IsPlaying || !NearMerchant || index < 0 || index >= Prices.Length) return false;
             var p = GameManager.Instance.Player; var w = p.GetComponent<WeaponManager>();
             if (index == 0 && p.Current == p.Maximum) { UIManager.Instance.Notify("MÁU ĐÃ ĐẦY"); return false; }

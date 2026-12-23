@@ -17,6 +17,7 @@ namespace DungeonEscape
         public void Play(string name) { if (clips.TryGetValue(name, out var clip) && clip) effects.PlayOneShot(clip); }
         public void SetBoss(bool boss)
         {
+            // Đổi nhạc nền dungeon/Boss theo room hiện tại; AudioClip được cache từ Resources.
             var clip = Resources.Load<AudioClip>("Audio/" + (boss ? "boss_music" : "dungeon_music"));
             if (music.clip == clip) return; music.clip = clip; music.Play();
         }
