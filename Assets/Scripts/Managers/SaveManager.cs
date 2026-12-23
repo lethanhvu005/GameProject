@@ -7,8 +7,18 @@ namespace DungeonEscape
         public static int HighScore => PlayerPrefs.GetInt(Prefix + "HighScore", 0);
         public static int HighestRoom => PlayerPrefs.GetInt(Prefix + "HighestRoom", 0);
         public static float Volume => PlayerPrefs.GetFloat(Prefix + "Volume", .65f);
-        public static int RankingScore(int index) => index >= 0 && index < 5 ? PlayerPrefs.GetInt(Prefix + "Ranking.Score." + index, 0) : 0;
-        public static int RankingRoom(int index) => index >= 0 && index < 5 ? PlayerPrefs.GetInt(Prefix + "Ranking.Room." + index, 0) : 0;
+        public static int RankingScore(int index)
+        {
+            if (index < 0 || index >= 5) return 0;
+            int saved = PlayerPrefs.GetInt(Prefix + "Ranking.Score." + index, -1);
+            return saved >= 0 ? saved : index == 0 ? HighScore : 0;
+        }
+        public static int RankingRoom(int index)
+        {
+            if (index < 0 || index >= 5) return 0;
+            int saved = PlayerPrefs.GetInt(Prefix + "Ranking.Room." + index, -1);
+            return saved >= 0 ? saved : index == 0 ? HighestRoom : 0;
+        }
         public static void SaveRun(int score, int room)
         {
             PlayerPrefs.SetInt(Prefix + "HighScore", Mathf.Max(score, HighScore));
