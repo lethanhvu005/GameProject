@@ -42,9 +42,7 @@ namespace DungeonEscape
 
             // Tính quãng đường đạn đi trong một bước vật lý.
             float step = speed * Time.fixedDeltaTime;
-            // Sweep prevents fast projectiles from tunnelling through thin walls.
-            // CircleCast sweep giúp đạn nhanh không xuyên qua tường hoặc mục tiêu mỏng.
-            // Quét va chạm phía trước để đạn không xuyên qua tường hoặc Enemy.
+            // Quét một vùng hình tròn phía trước để đạn nhanh không xuyên qua tường hoặc quái vật.
             RaycastHit2D hit = Physics2D.CircleCast(transform.position, .09f, direction, step, mask);
             if (hit.collider)
             {
@@ -62,7 +60,7 @@ namespace DungeonEscape
                     EffectPool.Shockwave(hit.point, visual.color, critical ? 1.85f : 1.15f, .2f);
                 EffectPool.Burst(hit.point, visual.color, critical ? 12 : 6);
 
-                // Đạn đã va chạm nên đưa về Object Pool và dừng xử lý.
+                // Đạn đã va chạm nên đưa về nhóm đạn tái sử dụng và dừng xử lý.
                 Release(); return;
             }
 
