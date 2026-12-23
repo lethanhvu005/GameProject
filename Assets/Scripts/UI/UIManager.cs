@@ -404,11 +404,11 @@ namespace DungeonEscape
         }
         void DrawLiveRanking(int currentScore)
         {
-            Panel(new Rect(14, 65, 260, 160), teal);
-            Text(new Rect(24, 72, 240, 20), "RANKING TOP 5", smallCentered, teal);
+            Panel(new Rect(14, 65, 190, 160), teal);
+            Text(new Rect(24, 72, 170, 20), "RANKING", smallCentered, teal);
             int currentRank = SaveManager.CurrentRank(currentScore);
-            Text(new Rect(24, 96, 240, 20), "BẠN #" + currentRank + "   " + currentScore.ToString("N0"), small, brightGold);
-            Fill(new Rect(24, 118, 240, 1), slate);
+            Text(new Rect(24, 96, 170, 20), "BẠN #" + currentRank + "   " + currentScore.ToString("N0"), small, brightGold);
+            Fill(new Rect(24, 118, 170, 1), slate);
             for (int i = 0; i < 5; i++)
             {
                 bool isCurrentPlayer = currentRank == i + 1;
@@ -417,8 +417,7 @@ namespace DungeonEscape
                 float y = 124 + i * 19;
                 Color rowColor = isCurrentPlayer ? brightGold : (i == 0 ? brightGold : muted);
                 Text(new Rect(24, y, 42, 18), isCurrentPlayer ? "BẠN" : "#" + (i + 1), small, rowColor);
-                Text(new Rect(70, y, 130, 18), score > 0 ? score.ToString("N0") : isCurrentPlayer ? "0" : "CHƯA CÓ", small, isCurrentPlayer ? brightGold : (score > 0 ? Color.white : muted));
-                Text(new Rect(204, y, 60, 18), score > 0 && !isCurrentPlayer ? SaveManager.RankingRoom(savedIndex) + "/6" : isCurrentPlayer ? "ĐANG CHƠI" : "—", right, isCurrentPlayer ? brightGold : teal);
+                Text(new Rect(70, y, 125, 18), score > 0 ? score.ToString("N0") : isCurrentPlayer ? "0" : "CHƯA CÓ", small, isCurrentPlayer ? brightGold : (score > 0 ? Color.white : muted));
             }
         }
         void Shade() { Fill(viewport, new Color(.01f, .015f, .055f, .8f)); }
