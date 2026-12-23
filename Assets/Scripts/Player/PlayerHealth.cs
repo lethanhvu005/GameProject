@@ -7,23 +7,24 @@ namespace DungeonEscape
     /// </summary>
     public sealed class PlayerHealth : MonoBehaviour
     {
-        [SerializeField] int maxHealth = 100;
-        [SerializeField] float damageGrace = .65f;
-        public int Current { get; private set; }
-        public int Maximum => maxHealth;
+        [SerializeField] int maxHealth = 100; // Máu tối đa.
+        [SerializeField] float damageGrace = .65f; // Thời gian miễn sát thương.
+        public int Current { get; private set; } // Máu hiện tại.
+        public int Maximum => maxHealth; // Lấy máu tối đa.
         float invulnerableUntil;
         PlayerDash dash;
         ActorVisual visual;
 
         void Awake()
         {
-            Current = maxHealth;
+            Current = maxHealth; // Bắt đầu với đầy máu.
             dash = GetComponent<PlayerDash>();
             visual = GetComponent<ActorVisual>();
         }
 
         public void Heal(int value)
         {
+            // Hồi máu nhưng không vượt quá giới hạn.
             Current = Mathf.Min(
                 Current + value,
                 maxHealth
@@ -32,7 +33,7 @@ namespace DungeonEscape
 
         public void UpgradeHealth(int value)
         {
-            maxHealth += value;
+            maxHealth += value; // Tăng giới hạn máu.
             Heal(value);
         }
         public void Damage(int value)
@@ -49,6 +50,7 @@ namespace DungeonEscape
                 return;
             }
 
+            // Trừ sát thương và không cho máu âm.
             Current = Mathf.Max(
                 0,
                 Current - value
@@ -60,7 +62,7 @@ namespace DungeonEscape
             GameManager.Instance.Rooms?
                 .NotifyPlayerDamaged();
 
-            visual.Flash();
+            visual.Flash(); // Player chớp sáng khi bị đánh.
 
             EffectPool.Burst(
                 transform.position,
@@ -75,13 +77,14 @@ namespace DungeonEscape
                 16
             );
 
-            AudioManager.Instance.Play("playerhit");
+            AudioManager.Instance.Play("playerhit"); // Phát âm thanh bị đánh.
             UIManager.Instance.Flash();
             CameraFollow.Shake(.2f);
             if (Current == 0)
             {
                 // GameManager khóa gameplay và mở màn hình Game Over khi HP về 0.
-                visual.Die(); GameManager.Instance.Finish(false);
+                visual.Die(); // Chạy animation chết.
+                GameManager.Instance.Finish(false); // Chuyển sang Game Over.
             }
         }
     }
