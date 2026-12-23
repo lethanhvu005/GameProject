@@ -350,6 +350,8 @@ namespace DungeonEscape
             Meter(28, 36, 282, 10, (float)p.Current / p.Maximum, crimson);
             for (int i = 1; i < 10; i++) Fill(new Rect(28 + i * 28.2f, 36, 2, 10), ink);
 
+            DrawLiveRanking(s.Points);
+
             Panel(new Rect(362, 6, 556, 49), room.Cleared ? teal : gold);
             Text(new Rect(375, 9, 530, 22), "PHÒNG " + (room.Index + 1) + " / 6     " + RoomManager.Titles[room.Index], centered, gold);
             string objective = room.Cleared ? (room.IsShop ? "Gặp thương nhân hoặc đi qua cổng bên phải" : "Cổng bên phải đã mở")
@@ -399,6 +401,21 @@ namespace DungeonEscape
                 Text(new Rect(426, y, 462, 40), prompt, smallCentered, brightGold);
             }
             GUI.matrix = centeredMatrix;
+        }
+        void DrawLiveRanking(int currentScore)
+        {
+            Panel(new Rect(14, 65, 310, 202), teal);
+            Text(new Rect(28, 73, 282, 24), "RANKING TOP 5", heading, teal);
+            Text(new Rect(28, 101, 282, 22), "BẠN: HẠNG #" + SaveManager.CurrentRank(currentScore) + "   " + currentScore.ToString("N0") + " ĐIỂM", small, brightGold);
+            Fill(new Rect(28, 128, 282, 1), slate);
+            for (int i = 0; i < 5; i++)
+            {
+                int score = SaveManager.RankingScore(i);
+                float y = 137 + i * 24;
+                Text(new Rect(30, y, 48, 20), "#" + (i + 1), small, i == 0 ? brightGold : muted);
+                Text(new Rect(82, y, 145, 20), score > 0 ? score.ToString("N0") + " ĐIỂM" : "CHƯA CÓ DỮ LIỆU", small, score > 0 ? Color.white : muted);
+                Text(new Rect(230, y, 80, 20), score > 0 ? SaveManager.RankingRoom(i) + "/6" : "—", right, teal);
+            }
         }
         void Shade() { Fill(viewport, new Color(.01f, .015f, .055f, .8f)); }
         void DrawPause()

@@ -19,6 +19,13 @@ namespace DungeonEscape
             int saved = PlayerPrefs.GetInt(Prefix + "Ranking.Room." + index, -1);
             return saved >= 0 ? saved : index == 0 ? HighestRoom : 0;
         }
+        public static int CurrentRank(int score)
+        {
+            int rank = 1;
+            for (int i = 0; i < 5; i++)
+                if (RankingScore(i) > score) rank++;
+            return rank;
+        }
         public static void SaveRun(int score, int room)
         {
             PlayerPrefs.SetInt(Prefix + "HighScore", Mathf.Max(score, HighScore));
