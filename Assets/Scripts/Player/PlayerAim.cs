@@ -54,6 +54,7 @@ namespace DungeonEscape
         }
         void Update()
         {
+            // Lấy vị trí chuột.
             Vector2 pointer = Input.mousePosition;
             bool moved = (pointer - lastPointer).sqrMagnitude >= 1f;
             lastPointer = pointer;
@@ -70,13 +71,16 @@ namespace DungeonEscape
             if (aiming && view)
             {
                 // Đổi vị trí chuột từ screen space sang world space để xác định hướng ngắm.
+                // Đổi vị trí chuột sang vị trí trong game.
                 Vector2 delta = view.ScreenToWorldPoint(pointer) - transform.position;
+                // Tạo hướng từ Player đến chuột.
                 if (delta.sqrMagnitude > .0025f) Direction = delta.normalized;
             }
             else if (travel.sqrMagnitude > .01f) Direction = travel.normalized;
 
             // Pivot súng nằm trên đường đạn; recoil chỉ đẩy pivot lùi nhẹ để tạo cảm giác bắn.
             // Giữ muzzle và projectile nằm trên cùng một tia ngắm.
+            // Xoay súng theo hướng chuột.
             recoil = Mathf.MoveTowards(recoil, 0, Time.deltaTime * 1.2f);
             Gun.localPosition = Direction * (.34f - recoil);
             Gun.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg);

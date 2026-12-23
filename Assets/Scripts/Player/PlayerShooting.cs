@@ -13,19 +13,23 @@ namespace DungeonEscape
         public bool TryShoot()
         {
             // Nếu không đủ điều kiện, Consume() trả false và không tạo đạn.
+            // Kiểm tra thời gian bắn và số đạn.
             if (Time.time < nextShot || !weapons.Consume()) return false;
             Weapon w = weapons.Current; nextShot = Time.time + w.FireInterval / weapons.FireRateMultiplier;
             // Dash có thể cấp một phát cường hóa với damage và hiệu ứng riêng.
+            // Kiểm tra đạn có được cường hóa sau Dash không.
             bool empowered = dash && dash.EmpoweredShot;
             if (empowered) dash.ConsumeEmpower();
             float critFactor = empowered ? 1.5f : 1f;
             for (int i = 0; i < w.Pellets; i++)
             {
                 // Shotgun sinh nhiều pellet theo spread; Pistol/SMG chỉ sinh một projectile.
+                // Shotgun bắn nhiều pellet, súng khác bắn một viên.
                 float angle = w.Pellets == 1 ? 0 : Mathf.Lerp(-w.Spread, w.Spread, i / (float)(w.Pellets - 1));
                 Vector2 direction = Quaternion.Euler(0, 0, angle) * aim.Direction;
                 Bullet.Spawn(aim.Muzzle, direction, w.BulletSpeed, Mathf.RoundToInt(w.Damage * weapons.DamageMultiplier * critFactor), false, empowered);
             }
+            // Chạy animation và hiệu ứng bắn.
             GetComponent<ActorVisual>().Attack();
             aim.Kick(empowered);
             Vector2 side = new Vector2(-aim.Direction.y, aim.Direction.x) * (aim.Direction.x < 0 ? 1 : -1);
