@@ -22,14 +22,15 @@ namespace DungeonEscape
             crimson = new Color(.92f, .28f, .42f);
         GUIStyle small, normal, title, heading, button, centered, smallCentered, popupStyle, right;
         string toast = "", prompt = ""; float toastUntil, promptUntil, flashUntil;
-        bool howTo, settings; ShopManager shop;
+        bool howTo, settings, ranking; ShopManager shop;
         readonly List<FloatingText> popups = new List<FloatingText>();
         static readonly string[] WeaponNamesVi = { "SÚNG LỤC", "TIỂU LIÊN", "HOA CẢI" };
-        public bool BlocksShooting => settings || howTo || (shop && shop.IsOpen);
+        public bool BlocksShooting => settings || howTo || ranking || (shop && shop.IsOpen);
         public bool CloseOverlay()
         {
             if (settings) { settings = false; return true; }
             if (howTo) { howTo = false; return true; }
+            if (ranking) { ranking = false; return true; }
             return false;
         }
         void Awake() { Instance = this; shop = GetComponent<ShopManager>(); }
@@ -252,6 +253,7 @@ namespace DungeonEscape
                 }
             }
             if (howTo) { DrawGuide(); return; }
+            if (ranking) { DrawRanking(); return; }
             if (settings) return;
             if (logo) GUI.DrawTexture(new Rect(80, 90, 410, 180), logo);
             Text(new Rect(80, 274, 400, 32), "Vượt sáu căn phòng. Hạ Hộ Vệ. Tìm tự do.", normal, muted);
@@ -259,11 +261,34 @@ namespace DungeonEscape
             if (Button(80, 395, 365, "HƯỚNG DẪN")) howTo = true;
             if (Button(80, 452, 365, "CÀI ĐẶT")) settings = true;
             if (Button(80, 509, 365, "THOÁT GAME")) Quit();
-            Fill(new Rect(80, 597, 365, 1), slate);
-            Text(new Rect(80, 610, 185, 24), "ĐIỂM CAO NHẤT", small, muted);
-            Text(new Rect(80, 636, 185, 32), SaveManager.HighScore.ToString("N0"), heading, gold);
-            Text(new Rect(280, 610, 195, 24), "PHÒNG SÂU NHẤT", small, muted);
-            Text(new Rect(280, 636, 180, 32), SaveManager.HighestRoom + " / 6", heading, teal);
+            if (Button(80, 566, 365, "RANKING TOP 5", teal)) ranking = true;
+            Fill(new Rect(80, 619, 365, 1), slate);
+            Text(new Rect(80, 628, 185, 20), "ĐIỂM CAO NHẤT", small, muted);
+            Text(new Rect(80, 650, 185, 32), SaveManager.HighScore.ToString("N0"), heading, gold);
+            Text(new Rect(280, 628, 195, 20), "PHÒNG SÂU NHẤT", small, muted);
+            Text(new Rect(280, 650, 180, 32), SaveManager.HighestRoom + " / 6", heading, teal);
+        }
+        void DrawRanking()
+        {
+            Fill(viewport, new Color(0, 0, .06f, .84f));
+            Panel(new Rect(270, 58, 740, 604), gold);
+            Text(new Rect(320, 83, 640, 44), "BẢNG RANKING — TOP 5", heading, gold);
+            Text(new Rect(320, 132, 640, 30), "Kết quả tự động lưu sau mỗi lần thắng hoặc thua", small, muted);
+            Fill(new Rect(320, 180, 640, 2), gold);
+            Text(new Rect(340, 194, 80, 25), "HẠNG", small, muted);
+            Text(new Rect(460, 194, 260, 25), "ĐIỂM", small, muted);
+            Text(new Rect(770, 194, 150, 25), "PHÒNG", small, muted);
+            for (int i = 0; i < 5; i++)
+            {
+                float y = 235 + i * 62;
+                int score = SaveManager.RankingScore(i);
+                Color rowColor = i == 0 ? brightGold : Color.white;
+                Fill(new Rect(320, y - 8, 640, 48), i % 2 == 0 ? new Color(.08f, .11f, .19f) : new Color(.05f, .07f, .13f));
+                Text(new Rect(340, y, 80, 30), "#" + (i + 1), heading, rowColor);
+                Text(new Rect(460, y, 260, 30), score > 0 ? score.ToString("N0") : "—", heading, score > 0 ? rowColor : muted);
+                Text(new Rect(770, y, 150, 30), score > 0 ? SaveManager.RankingRoom(i) + " / 6" : "—", normal, score > 0 ? teal : muted);
+            }
+            if (Button(320, 565, 640, "QUAY LẠI", teal)) ranking = false;
         }
         static readonly string[] Keys = { "WASD / Mũi tên", "Chuột trái", "R", "SPACE", "E", "1 / 2 / 3", "ESC", "F11" };
         static readonly string[] Tips =
