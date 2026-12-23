@@ -1,6 +1,9 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Tấn công cận chiến bằng cooldown; Archer dùng EnemyArcher cho đạn tầm xa.
+    /// </summary>
     public sealed class EnemyAttack : MonoBehaviour
     {
         public int Damage = 10;

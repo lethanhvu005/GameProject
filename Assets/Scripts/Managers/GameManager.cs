@@ -4,6 +4,10 @@ using UnityEngine.SceneManagement;
 namespace DungeonEscape
 {
     public enum RunState { Menu, Playing, Paused, GameOver, Victory }
+    /// <summary>
+    /// State machine cấp run: Menu, Playing, Paused, GameOver, Victory.
+    /// Đây là nơi tạo Player, chuyển scene, đóng băng Time.timeScale và kết thúc run.
+    /// </summary>
     public sealed class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
@@ -47,6 +51,7 @@ namespace DungeonEscape
             // Kết thúc run lưu tổng điểm ranking một lần, sau đó đóng băng gameplay.
             if (!IsPlaying) return;
             State = victory ? RunState.Victory : RunState.GameOver;
+            // Chỉ lưu ranking một lần với tổng điểm cuối cùng, tránh mỗi phòng tạo một kỷ lục riêng.
             SaveManager.SaveRun(Score.Points, Rooms.Index + 1);
             Time.timeScale = 0;
             AudioManager.Instance.Play(victory ? "victory" : "gameover");

@@ -1,6 +1,9 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Nhận ESC và yêu cầu GameManager đổi Playing/Paused; shop và overlay UI được ưu tiên đóng trước.
+    /// </summary>
     public sealed class PauseManager : MonoBehaviour
     {
         void Update()

@@ -1,6 +1,9 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Thùng có HP riêng; khi bị phá sẽ roll coin, potion hoặc ammo rồi cập nhật navigation.
+    /// </summary>
     public sealed class Breakable : MonoBehaviour
     {
         [SerializeField] int health = 30;

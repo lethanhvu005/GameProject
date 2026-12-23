@@ -2,6 +2,10 @@ using UnityEngine;
 namespace DungeonEscape
 {
     public enum PickupType { Coin, Health, Ammo }
+    /// <summary>
+    /// Pickup dùng trigger collider. Coin tăng tài sản, Health hồi HP có giới hạn,
+    /// Ammo tăng reserve ammo; item tự hủy sau khi nhận.
+    /// </summary>
     public class Pickup : MonoBehaviour
     {
         public PickupType Type; public int Amount = 1;

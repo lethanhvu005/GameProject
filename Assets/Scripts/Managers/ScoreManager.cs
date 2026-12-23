@@ -1,6 +1,10 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Điểm, combo, coin và số phòng của một run. Points không reset khi chuyển phòng;
+    /// vì vậy ranking cuối run là tổng điểm của toàn bộ hành trình.
+    /// </summary>
     public sealed class ScoreManager : MonoBehaviour
     {
         public int Points { get; private set; }
@@ -24,6 +28,7 @@ namespace DungeonEscape
         {
             // Điểm phòng gồm base score, thưởng tốc độ và thưởng hoàn hảo nếu không mất máu.
             RoomsCleared++;
+            // Hoàn thành càng nhanh thì time bonus càng lớn, tối đa 1000 điểm.
             LastRoomTimeBonus = Mathf.Clamp(1000 - Mathf.RoundToInt(clearSeconds * 25f), 0, 1000);
             LastRoomBonus = 500 + LastRoomTimeBonus + (noDamage ? 250 : 0);
             Points += LastRoomBonus;

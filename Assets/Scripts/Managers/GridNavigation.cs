@@ -2,6 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Lưới 29x17 phủ căn phòng. Ô có Wall/Destructible sẽ bị đánh dấu blocked.
+    /// BFS lưu parent của từng ô để dựng lại đường đi ngắn nhất.
+    /// </summary>
     public sealed class GridNavigation
     {
         const int Width = 29, Height = 17;
@@ -11,6 +15,7 @@ namespace DungeonEscape
         readonly List<Vector2> reverse = new List<Vector2>();
         public void Rebuild()
         {
+            // Đồng bộ transform trước OverlapBox để nhận đúng vật cản vừa tạo/phá.
             Physics2D.SyncTransforms();
             for (int i = 0; i < blocked.Length; i++) blocked[i] = Physics2D.OverlapBox(Position(i), new Vector2(.92f, .92f), 0, LayerMask.GetMask("Wall", "Destructible"));
         }

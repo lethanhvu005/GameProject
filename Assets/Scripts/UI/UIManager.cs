@@ -2,6 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Vẽ toàn bộ UI bằng IMGUI: Main Menu, Guide, Settings, HUD, Shop, Pause,
+    /// Game Over/Victory và Ranking. GUI được scale theo viewport 1280x720.
+    /// </summary>
     public sealed class UIManager : MonoBehaviour
     {
         struct FloatingText
@@ -334,6 +338,7 @@ namespace DungeonEscape
             GUI.DrawTextureWithTexCoords(new Rect(box.center - size * .5f, size), sheet,
                 new Rect(source.x / sheet.width, source.y / sheet.height, source.width / sheet.width, source.height / sheet.height));
         }
+        // HUD cập nhật mỗi frame để phản ánh HP, đạn, score, combo, room, dash và Boss HP.
         void DrawHUD()
         {
             // HUD hiển thị HP, room/objective, score/coin/combo, vũ khí, đạn, dash và Boss HP.

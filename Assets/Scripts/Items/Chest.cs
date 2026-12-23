@@ -1,6 +1,9 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Rương yêu cầu Player ở gần và nhấn E. Opened bảo đảm phần thưởng chỉ trao một lần.
+    /// </summary>
     public sealed class Chest : MonoBehaviour
     {
         public GameObject Aura;

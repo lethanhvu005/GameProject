@@ -3,6 +3,10 @@ using UnityEngine;
 namespace DungeonEscape
 {
     public enum AIState { Idle, Chase, Attack, Dead }
+    /// <summary>
+    /// FSM điều khiển hành vi quái: Idle, Chase, Attack và Dead.
+    /// Quái dùng GridNavigation để đi vòng vật cản thay vì đi xuyên tường.
+    /// </summary>
     public sealed class EnemyAI : MonoBehaviour
     {
         // FSM của quái: Idle khi chưa thấy Player, Chase khi truy đuổi, Attack khi vào tầm, Dead khi chết.
@@ -24,20 +28,24 @@ namespace DungeonEscape
             Vector2 delta = game.Player.transform.position - transform.position;
             if (boss && boss.Charging) { Motion = boss.ChargeDirection * boss.ChargeSpeed; State = AIState.Attack; return; }
             if (boss && boss.Telegraphing) { Motion = Vector2.zero; State = AIState.Attack; return; }
+            // Ngoài DetectionRange, quái đứng Idle và không chạy logic truy đuổi.
             if (delta.magnitude > DetectionRange) { State = AIState.Idle; Motion = Vector2.zero; return; }
             // Linecast kiểm tra đường nhìn trước khi chuyển từ Chase sang Attack.
             bool sight = !Physics2D.Linecast(transform.position, game.Player.transform.position, LayerMask.GetMask("Wall", "Destructible"));
+            // Archer ưu tiên Attack tầm xa, lùi lại nếu Player tiến quá gần.
             if (archer && sight && delta.magnitude < 8)
             {
                 State = AIState.Attack; archer.TryFire(delta.normalized);
                 Motion = delta.magnitude < 4 ? -delta.normalized * Speed : Vector2.zero;
                 if (Physics2D.CircleCast(transform.position, .4f, Motion.normalized, .7f, LayerMask.GetMask("Wall", "Destructible"))) Motion = Vector2.zero;
             }
+            // Quái cận chiến chỉ tấn công khi đủ gần và có đường nhìn rõ ràng.
             else if (delta.magnitude <= AttackDistance && sight)
             { State = AIState.Attack; Motion = Vector2.zero; attack.TryAttack(game.Player); }
             else
             {
                 State = AIState.Chase;
+                // Repath theo chu kỳ thay vì BFS mỗi frame để giảm tải.
                 if (Time.time >= repath)
                 {
                     repath = Time.time + .45f + Random.value * .1f;

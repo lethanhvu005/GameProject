@@ -1,6 +1,10 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Nhận chuột trái và tạo projectile theo Weapon hiện tại.
+    /// WeaponManager chịu trách nhiệm kiểm tra magazine, reload và cooldown.
+    /// </summary>
     public sealed class PlayerShooting : MonoBehaviour
     {
         WeaponManager weapons; PlayerAim aim; PlayerDash dash; float nextShot;
@@ -8,15 +12,16 @@ namespace DungeonEscape
         void Update() { if (GameManager.Instance.IsPlaying && Input.GetMouseButton(0) && !UIManager.Instance.BlocksShooting) TryShoot(); }
         public bool TryShoot()
         {
-            // WeaponManager kiểm tra cooldown, magazine và trạng thái reload trước khi bắn.
+            // Nếu không đủ điều kiện, Consume() trả false và không tạo đạn.
             if (Time.time < nextShot || !weapons.Consume()) return false;
             Weapon w = weapons.Current; nextShot = Time.time + w.FireInterval / weapons.FireRateMultiplier;
+            // Dash có thể cấp một phát cường hóa với damage và hiệu ứng riêng.
             bool empowered = dash && dash.EmpoweredShot;
             if (empowered) dash.ConsumeEmpower();
             float critFactor = empowered ? 1.5f : 1f;
             for (int i = 0; i < w.Pellets; i++)
             {
-                // Shotgun sinh nhiều pellet; Pistol/SMG chỉ sinh một projectile.
+                // Shotgun sinh nhiều pellet theo spread; Pistol/SMG chỉ sinh một projectile.
                 float angle = w.Pellets == 1 ? 0 : Mathf.Lerp(-w.Spread, w.Spread, i / (float)(w.Pellets - 1));
                 Vector2 direction = Quaternion.Euler(0, 0, angle) * aim.Direction;
                 Bullet.Spawn(aim.Muzzle, direction, w.BulletSpeed, Mathf.RoundToInt(w.Damage * weapons.DamageMultiplier * critFactor), false, empowered);

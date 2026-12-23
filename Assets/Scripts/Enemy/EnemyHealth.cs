@@ -2,6 +2,10 @@ using UnityEngine;
 namespace DungeonEscape
 {
     public enum EnemyKind { Skeleton, Bat, Orc, Archer, Guardian }
+    /// <summary>
+    /// HP, điểm thưởng và coin drop của một enemy. Khi chết, báo RoomManager
+    /// để kiểm tra điều kiện mở cửa phòng.
+    /// </summary>
     public class EnemyHealth : MonoBehaviour
     {
         public EnemyKind Kind;
@@ -26,6 +30,7 @@ namespace DungeonEscape
         public void Damage(int amount, bool critical = false)
         {
             if (Dead) return;
+            // Clamp HP để damage lớn không tạo giá trị âm và không xử lý chết hai lần.
             Current = Mathf.Max(0, Current - amount);
             GetComponent<ActorVisual>().Flash(); AudioManager.Instance.Play("hit");
             if (UIManager.Instance)

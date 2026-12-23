@@ -1,6 +1,10 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Dungeon Guardian có charge, vòng projectile và summon Skeleton.
+    /// HP <= 50% chuyển Phase II: nhanh hơn và cooldown ngắn hơn.
+    /// </summary>
     public sealed class BossController : MonoBehaviour
     {
         public float RingCooldown = 4, SummonCooldown = 8, ChargeCooldown = 6, ChargeSpeed = 11;

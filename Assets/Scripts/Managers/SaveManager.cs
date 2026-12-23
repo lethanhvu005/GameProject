@@ -1,6 +1,10 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Lớp persistence dùng PlayerPrefs: High Score, Highest Room, Volume và Top 5 Ranking.
+    /// SaveProgress chỉ lưu tiến độ/kỷ lục tạm; SaveRun mới chèn tổng điểm vào Ranking.
+    /// </summary>
     public static class SaveManager
     {
         const string Prefix = "DungeonEscape.";
@@ -42,6 +46,7 @@ namespace DungeonEscape
         }
         static void SaveRanking(int score, int room)
         {
+            // Chèn điểm mới vào vị trí phù hợp rồi dồn các vị trí thấp hơn xuống dưới.
             if (score <= 0) return;
             int insert = -1;
             for (int i = 0; i < 5; i++) if (score > RankingScore(i)) { insert = i; break; }

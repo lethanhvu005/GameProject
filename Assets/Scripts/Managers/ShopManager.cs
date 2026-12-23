@@ -1,6 +1,10 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Shop chỉ hoạt động trong phòng 4. Buy kiểm tra khoảng cách, giá, trạng thái sở hữu
+    /// rồi áp dụng heal/ammo/weapon/damage/speed/maxHP/fireRate upgrade.
+    /// </summary>
     public sealed class ShopManager : MonoBehaviour
     {
         public static readonly string[] Labels = { "Hồi +25 Máu", "Đạn +90 viên", "Súng tiểu liên SMG", "Súng hoa cải Shotgun", "Sát thương +10%", "Tốc chạy +10%", "Máu tối đa +20", "Tốc độ bắn +10%" };

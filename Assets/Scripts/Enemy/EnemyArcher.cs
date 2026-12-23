@@ -1,6 +1,9 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Archer bắn projectile theo hướng Player, với AI quyết định lúc nào giữ khoảng cách.
+    /// </summary>
     public sealed class EnemyArcher : MonoBehaviour
     {
         public int Damage = 15;

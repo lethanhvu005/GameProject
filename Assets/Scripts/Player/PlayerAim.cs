@@ -1,6 +1,10 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Chuyển con trỏ chuột thành hướng ngắm trong world space.
+    /// Gun pivot, muzzle flash và hướng projectile đều dùng chung Direction.
+    /// </summary>
     // Movement and dash update first. Shooting reads this frame's pose in Update.
     [DefaultExecutionOrder(-10)]
     public sealed class PlayerAim : MonoBehaviour
@@ -71,7 +75,8 @@ namespace DungeonEscape
             }
             else if (travel.sqrMagnitude > .01f) Direction = travel.normalized;
 
-            // The gun pivot is on the bore. Keep the muzzle and the shot on one ray.
+            // Pivot súng nằm trên đường đạn; recoil chỉ đẩy pivot lùi nhẹ để tạo cảm giác bắn.
+            // Giữ muzzle và projectile nằm trên cùng một tia ngắm.
             recoil = Mathf.MoveTowards(recoil, 0, Time.deltaTime * 1.2f);
             Gun.localPosition = Direction * (.34f - recoil);
             Gun.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg);

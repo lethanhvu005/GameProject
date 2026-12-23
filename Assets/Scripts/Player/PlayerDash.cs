@@ -2,6 +2,10 @@ using UnityEngine;
 namespace DungeonEscape
 {
     [DefaultExecutionOrder(-20)]
+    /// <summary>
+    /// Dash di chuyển Player nhanh trong thời lượng ngắn và cấp i-frame.
+    /// PlayerMovement dùng Direction/Speed của component này khi IsDashing true.
+    /// </summary>
     public sealed class PlayerDash : MonoBehaviour
     {
         [SerializeField] float duration = .2f, cooldown = 2, speed = 16;
@@ -36,6 +40,7 @@ namespace DungeonEscape
         public bool TryDash()
         {
             // Dash lấy hướng di chuyển gần nhất, có thời lượng ngắn và cooldown.
+            // LastDirection cho phép Dash hoạt động ngay cả khi Player vừa dừng.
             if (Time.time < nextDash) return false;
             Direction = GetComponent<PlayerMovement>().LastDirection;
             endTime = Time.time + duration; nextDash = Time.time + cooldown;

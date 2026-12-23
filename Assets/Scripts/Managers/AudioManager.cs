@@ -2,6 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Cache AudioClip trong Resources, phát SFX bằng effects AudioSource và đổi nhạc
+    /// dungeon/Boss bằng music AudioSource loop.
+    /// </summary>
     public sealed class AudioManager : MonoBehaviour
     {
         public static AudioManager Instance { get; private set; }

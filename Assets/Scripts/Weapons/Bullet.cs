@@ -2,6 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Projectile dùng chung cho đạn Player, đạn Enemy và mũi tên Archer.
+    /// Layer mask xác định projectile được phép gây damage cho phe nào.
+    /// </summary>
     public sealed class Bullet : MonoBehaviour
     {
         static readonly Queue<Bullet> Pool = new Queue<Bullet>();
@@ -21,6 +25,7 @@ namespace DungeonEscape
             }
             bullet.visual.sprite = arrow ? DungeonAtlas.Get("arrow", "projectile") : RuntimeSprite.Load("projectile");
             bullet.hostile = hostile; bullet.critical = critical; bullet.damage = damage; bullet.direction = direction.normalized; bullet.speed = speed;
+            // Đạn Player chỉ quét Enemy/Wall/Destructible; đạn Enemy chỉ quét Player/Wall/Destructible.
             bullet.mask = LayerMask.GetMask("Wall", hostile ? "Player" : "Enemy", "Destructible");
             bullet.expires = Time.time + 3; bullet.nextTrail = Time.time + .025f;
             bullet.transform.position = position;
@@ -39,6 +44,7 @@ namespace DungeonEscape
             RaycastHit2D hit = Physics2D.CircleCast(transform.position, .09f, direction, step, mask);
             if (hit.collider)
             {
+                // Gây damage đúng mục tiêu, sau đó release về pool ngay khi chạm vật cản/actor.
                 if (hostile) hit.collider.GetComponent<PlayerHealth>()?.Damage(damage);
                 else hit.collider.GetComponent<EnemyHealth>()?.Damage(damage, critical);
                 hit.collider.GetComponent<Breakable>()?.Damage(damage);

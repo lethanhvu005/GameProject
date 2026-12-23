@@ -2,6 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Điều phối 6 room theo thứ tự: 3 combat, Shop, combat cuối và Boss.
+    /// Quản lý layout, cửa, spawn, clear room, shrine, chest và chuyển room.
+    /// </summary>
     public sealed class RoomManager : MonoBehaviour
     {
         public static readonly string[] Titles = { "CỔNG LÃNG QUÊN", "ĐÔI CÁNH BÓNG ĐÊM", "SẮT ĐÁ & XƯƠNG TÀN", "TRẠM THƯƠNG NHÂN", "PHÒNG TUẦN TRA CUỐI", "HỘ VỆ HẦM NGỤC" };
@@ -40,6 +44,7 @@ namespace DungeonEscape
             if (Root) { Root.gameObject.SetActive(false); Destroy(Root.gameObject); }
             merchant = null; merchantViews = null; exitArrow = null;
             enemies.Clear(); Boss = null; Index = index; Cleared = false;
+            // Mốc thời gian dùng để tính speed bonus khi phòng được clear.
             roomStartTime = Time.time;
             shrineVisual = null; shrineGlow = null; shrineUsed = false; roomDamaged = false;
             BuildRoom(index);
@@ -68,6 +73,7 @@ namespace DungeonEscape
             if (enemies.Count == 0 && !Cleared)
             {
                 Cleared = true;
+                // ScoreManager cộng base + time bonus + no-damage bonus vào tổng điểm run.
                 int roomBonus = GameManager.Instance.Score.ClearRoom(Time.time - roomStartTime, !roomDamaged);
                 OpenDoor();
                 Pickup.Create(PickupType.Ammo, new Vector2(10, -1));

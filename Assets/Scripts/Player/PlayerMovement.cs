@@ -1,25 +1,35 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Điều khiển di chuyển top-down của Player. Input đọc ở Update,
+    /// vận tốc Rigidbody2D áp dụng ở FixedUpdate để không phụ thuộc FPS render.
+    /// </summary>
     [DefaultExecutionOrder(-30)]
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class PlayerMovement : MonoBehaviour
     {
+        // Tốc độ world/giây; Shop có thể tăng giá trị này.
         [SerializeField] float speed = 5;
         public float Speed { get => speed; set => speed = value; }
         public Vector2 Direction { get; private set; }
         public Vector2 LastDirection { get; private set; } = Vector2.down;
         Rigidbody2D body; PlayerDash dash;
-        void Awake() { body = GetComponent<Rigidbody2D>(); dash = GetComponent<PlayerDash>(); }
+        void Awake()
+        {
+            // Cache component một lần, tránh GetComponent lặp trong vòng lặp gameplay.
+            body = GetComponent<Rigidbody2D>(); dash = GetComponent<PlayerDash>();
+        }
         void Update()
         {
-            // Đọc WASD/Arrow và normalize vector để di chuyển 8 hướng không nhanh hơn khi đi chéo.
+            // Normalize để đi chéo không nhanh hơn đi thẳng. Khi không Playing thì khóa input.
             Direction = GameManager.Instance.IsPlaying ? new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized : Vector2.zero;
+            // Lưu hướng cuối để Dash vẫn biết hướng lao khi Player vừa dừng.
             if (Direction.sqrMagnitude > .01f) LastDirection = Direction;
         }
         void FixedUpdate()
         {
-            // Đặt vận tốc trong FixedUpdate để chuyển động đồng bộ với Physics2D.
+            // Dash dùng vận tốc riêng; bình thường dùng speed. FixedUpdate giúp va chạm ổn định.
             body.linearVelocity = GameManager.Instance.IsPlaying ? (dash.IsDashing ? dash.Direction * dash.Speed : Direction * speed) : Vector2.zero;
         }
     }

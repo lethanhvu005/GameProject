@@ -1,6 +1,10 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Camera top-down bám Target bằng SmoothDamp và clamp trong biên phòng.
+    /// Shake được cộng tạm thời khi shotgun/Boss attack để tạo feedback.
+    /// </summary>
     public sealed class CameraFollow : MonoBehaviour
     {
         public Transform Target;

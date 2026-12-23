@@ -1,6 +1,10 @@
 using UnityEngine;
 namespace DungeonEscape
 {
+    /// <summary>
+    /// Chọn prefab theo EnemyKind, đặt vị trí spawn và đăng ký enemy với RoomManager.
+    /// Room 4 dùng Random để đội hình thay đổi giữa các run.
+    /// </summary>
     public sealed class EnemySpawner : MonoBehaviour
     {
         public EnemyHealth Spawn(EnemyKind kind, Vector2 position, bool elite = false)
