@@ -33,6 +33,12 @@ namespace DungeonEscape
             SaveRanking(score, room);
             PlayerPrefs.Save();
         }
+        public static void SaveProgress(int score, int room)
+        {
+            PlayerPrefs.SetInt(Prefix + "HighScore", Mathf.Max(score, HighScore));
+            PlayerPrefs.SetInt(Prefix + "HighestRoom", Mathf.Max(room, HighestRoom));
+            PlayerPrefs.Save();
+        }
         static void SaveRanking(int score, int room)
         {
             if (score <= 0) return;

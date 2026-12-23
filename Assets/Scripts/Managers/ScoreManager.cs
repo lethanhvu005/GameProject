@@ -8,6 +8,8 @@ namespace DungeonEscape
         public int CoinsCollected { get; private set; }
         public int Kills { get; private set; }
         public int RoomsCleared { get; private set; }
+        public int LastRoomBonus { get; private set; }
+        public int LastRoomTimeBonus { get; private set; }
         public int Combo => Time.time - lastKill <= 5 ? combo : 1;
         public float ComboTimer => Combo > 1 ? Mathf.Clamp01(1 - (Time.time - lastKill) / 5f) : 0;
         int combo; float lastKill = -100;
@@ -17,7 +19,14 @@ namespace DungeonEscape
             lastKill = Time.time; Points += points * combo; Kills++;
         }
         public void AddPoints(int amount) { Points += amount; }
-        public void ClearRoom() { RoomsCleared++; Points += 500; }
+        public int ClearRoom(float clearSeconds, bool noDamage)
+        {
+            RoomsCleared++;
+            LastRoomTimeBonus = Mathf.Clamp(1000 - Mathf.RoundToInt(clearSeconds * 25f), 0, 1000);
+            LastRoomBonus = 500 + LastRoomTimeBonus + (noDamage ? 250 : 0);
+            Points += LastRoomBonus;
+            return LastRoomBonus;
+        }
         public void AddCoins(int amount) { Coins += amount; CoinsCollected += amount; }
         public bool Spend(int amount) { if (Coins < amount) return false; Coins -= amount; return true; }
     }

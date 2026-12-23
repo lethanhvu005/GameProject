@@ -29,6 +29,7 @@ namespace DungeonEscape
         SpriteRenderer merchant;
         FacingSprites merchantViews;
         bool transitioning, shrineUsed, roomDamaged;
+        float roomStartTime;
         void Awake() { Spawner = GetComponent<EnemySpawner>(); }
         public void CreateBackdrop() { BuildRoom(0); }
         public void NotifyPlayerDamaged() { roomDamaged = true; }
@@ -38,6 +39,7 @@ namespace DungeonEscape
             if (Root) { Root.gameObject.SetActive(false); Destroy(Root.gameObject); }
             merchant = null; merchantViews = null; exitArrow = null;
             enemies.Clear(); Boss = null; Index = index; Cleared = false;
+            roomStartTime = Time.time;
             shrineVisual = null; shrineGlow = null; shrineUsed = false; roomDamaged = false;
             BuildRoom(index);
             var player = GameManager.Instance.Player;
@@ -46,7 +48,7 @@ namespace DungeonEscape
             player.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
             Navigation.Rebuild(); Spawner.SpawnRoom(index);
             if (IsShop) { Cleared = true; OpenDoor(); }
-            SaveManager.SaveRun(GameManager.Instance.Score.Points, index + 1);
+            SaveManager.SaveProgress(GameManager.Instance.Score.Points, index + 1);
             AudioManager.Instance.SetBoss(index == 5);
             UIManager.Instance.Notify("PHÒNG " + (index + 1) + ": " + Titles[index] + "\n" + Subtitles[index]); transitioning = false;
             Camera.main.GetComponent<CameraFollow>().Snap();
@@ -57,21 +59,25 @@ namespace DungeonEscape
             enemies.Remove(enemy);
             if (enemy.Kind == EnemyKind.Guardian)
             {
-                Cleared = true; GameManager.Instance.Score.ClearRoom(); GameManager.Instance.Finish(true); return;
+                Cleared = true;
+                int guardianBonus = GameManager.Instance.Score.ClearRoom(Time.time - roomStartTime, roomDamaged);
+                UIManager.Instance.Notify("HẠ VỆ BỊ ĐÁNH BẠI  +" + guardianBonus + " ĐIỂM PHÒNG");
+                GameManager.Instance.Finish(true); return;
             }
             if (enemies.Count == 0 && !Cleared)
             {
-                Cleared = true; GameManager.Instance.Score.ClearRoom(); OpenDoor();
+                Cleared = true;
+                int roomBonus = GameManager.Instance.Score.ClearRoom(Time.time - roomStartTime, !roomDamaged);
+                OpenDoor();
                 Pickup.Create(PickupType.Ammo, new Vector2(10, -1));
                 if (!roomDamaged)
                 {
-                    GameManager.Instance.Score.AddPoints(250);
                     Pickup.Create(PickupType.Coin, new Vector2(10, 1), 5);
-                    UIManager.Instance.Notify("HOÀN HẢO KHÔNG MẤT MÁU  +750 ĐIỂM\nThưởng +5 Vàng  •  Cổng Đông đã mở →");
+                    UIManager.Instance.Notify("HOÀN HẢO KHÔNG MẤT MÁU  +" + roomBonus + " ĐIỂM\nThưởng +5 Vàng  •  Cổng Đông đã mở →");
                 }
                 else
                 {
-                    UIManager.Instance.Notify("ĐÃ DỌN SẠCH PHÒNG  +500 ĐIỂM\nĐi qua cổng phía Đông để tiếp tục →");
+                    UIManager.Instance.Notify("ĐÃ DỌN SẠCH PHÒNG  +" + roomBonus + " ĐIỂM\nĐi qua cổng phía Đông để tiếp tục →");
                 }
             }
         }
