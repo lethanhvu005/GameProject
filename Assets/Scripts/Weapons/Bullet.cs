@@ -37,22 +37,36 @@ namespace DungeonEscape
         }
         void FixedUpdate()
         {
+            // Cập nhật đạn theo nhịp vật lý của Unity.
             if (!GameManager.Instance || !GameManager.Instance.IsPlaying) return;
+
+            // Tính quãng đường đạn đi trong một bước vật lý.
             float step = speed * Time.fixedDeltaTime;
             // Sweep prevents fast projectiles from tunnelling through thin walls.
             // CircleCast sweep giúp đạn nhanh không xuyên qua tường hoặc mục tiêu mỏng.
+            // Quét va chạm phía trước để đạn không xuyên qua tường hoặc Enemy.
             RaycastHit2D hit = Physics2D.CircleCast(transform.position, .09f, direction, step, mask);
             if (hit.collider)
             {
-                // Gây damage đúng mục tiêu, sau đó release về pool ngay khi chạm vật cản/actor.
+                // Đạn Enemy gây damage cho Player.
                 if (hostile) hit.collider.GetComponent<PlayerHealth>()?.Damage(damage);
+
+                // Đạn Player gây damage cho Enemy.
                 else hit.collider.GetComponent<EnemyHealth>()?.Damage(damage, critical);
+
+                // Nếu trúng thùng phá được thì gây damage cho thùng.
                 hit.collider.GetComponent<Breakable>()?.Damage(damage);
+
+                // Tạo hiệu ứng tại vị trí va chạm.
                 if (critical || hostile)
                     EffectPool.Shockwave(hit.point, visual.color, critical ? 1.85f : 1.15f, .2f);
                 EffectPool.Burst(hit.point, visual.color, critical ? 12 : 6);
+
+                // Đạn đã va chạm nên đưa về Object Pool và dừng xử lý.
                 Release(); return;
             }
+
+            // Không va chạm thì tiếp tục di chuyển theo hướng bay.
             transform.position += (Vector3)(direction * step);
             if (Time.time >= nextTrail)
             {
