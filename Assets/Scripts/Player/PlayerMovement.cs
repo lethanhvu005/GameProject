@@ -23,14 +23,37 @@ namespace DungeonEscape
         void Update()
         {
             // Normalize để đi chéo không nhanh hơn đi thẳng. Khi không Playing thì khóa input.
-            Direction = GameManager.Instance.IsPlaying ? new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized : Vector2.zero;
+            if (GameManager.Instance.IsPlaying)
+            {
+                float horizontal = Input.GetAxisRaw("Horizontal");
+                float vertical = Input.GetAxisRaw("Vertical");
+
+                Direction = new Vector2(horizontal, vertical).normalized;
+            }
+            else
+            {
+                Direction = Vector2.zero;
+            }
             // Lưu hướng cuối để Dash vẫn biết hướng lao khi Player vừa dừng.
             if (Direction.sqrMagnitude > .01f) LastDirection = Direction;
         }
         void FixedUpdate()
         {
             // Dash dùng vận tốc riêng; bình thường dùng speed. FixedUpdate giúp va chạm ổn định.
-            body.linearVelocity = GameManager.Instance.IsPlaying ? (dash.IsDashing ? dash.Direction * dash.Speed : Direction * speed) : Vector2.zero;
+            if (!GameManager.Instance.IsPlaying)
+            {
+                body.linearVelocity = Vector2.zero;
+                return;
+            }
+
+            if (dash.IsDashing)
+            {
+                body.linearVelocity = dash.Direction * dash.Speed;
+            }
+            else
+            {
+                body.linearVelocity = Direction * speed;
+            }
         }
     }
 }
