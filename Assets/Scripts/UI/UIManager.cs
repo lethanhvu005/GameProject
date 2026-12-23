@@ -164,7 +164,11 @@ namespace DungeonEscape
                         DrawAim(new Vector2(mouse.x / scale - dx, (Screen.height - mouse.y) / scale - dy));
                     }
                     else if (g.IsPlaying) DrawShop();
-                    else if (g.State == RunState.Paused) DrawPause();
+                    else if (g.State == RunState.Paused)
+                    {
+                        if (ranking) DrawRanking();
+                        else DrawPause();
+                    }
                     else DrawEnd(g.State == RunState.Victory);
                 }
                 if (settings) DrawSettings();
@@ -411,7 +415,7 @@ namespace DungeonEscape
             if (Button(425, 360, 430, "CÀI ĐẶT")) settings = true;
             if (Button(425, 424, 430, "VỀ MENU CHÍNH")) g.MainMenu();
             if (Button(425, 488, 430, "THOÁT GAME")) Quit();
-            Text(new Rect(425, 552, 430, 30), "Về menu hoặc thoát sẽ kết thúc lượt chơi.", smallCentered, muted);
+            if (Button(425, 552, 430, "RANKING TOP 5", teal)) ranking = true;
         }
         void DrawSettings()
         {
